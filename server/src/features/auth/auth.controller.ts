@@ -64,7 +64,9 @@ export async function me(req: Request, res: Response) {
 
 // Shared by the Google/GitHub OAuth callback routes: Passport has already
 // resolved req.user via findOrCreateOAuthUser, we just issue our own JWT cookie.
+// In production the client is served from this same origin, so a relative
+// redirect avoids depending on this service knowing its own public URL.
 export function oauthCallback(req: Request, res: Response) {
   issueSession(res, req.user as User);
-  res.redirect(env.CLIENT_URL);
+  res.redirect(env.NODE_ENV === 'production' ? '/' : env.CLIENT_URL);
 }
