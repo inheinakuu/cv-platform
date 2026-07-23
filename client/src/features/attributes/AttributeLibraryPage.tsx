@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Form, Row, Col, Button } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { fetchAttributes, deleteAttribute } from '../../api/attributes.api';
 import { fetchCategories } from '../../api/categories.api';
 import { DataTable } from '../../components/common/DataTable';
@@ -8,6 +9,7 @@ import { Toolbar } from '../../components/common/Toolbar';
 import { AttributeFormModal } from './AttributeFormModal';
 
 export function AttributeLibraryPage() {
+  const { t } = useTranslation();
   const [prefix, setPrefix] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [recentlyUsed, setRecentlyUsed] = useState(false);
@@ -31,15 +33,15 @@ export function AttributeLibraryPage() {
 
   return (
     <div>
-      <h1>Attribute Library</h1>
+      <h1>{t('attributes.title')}</h1>
 
       <Row className="mb-3 g-2">
         <Col md={4}>
-          <Form.Control placeholder="Search by name..." value={prefix} onChange={(e) => setPrefix(e.target.value)} />
+          <Form.Control placeholder={t('attributes.searchPlaceholder') ?? ''} value={prefix} onChange={(e) => setPrefix(e.target.value)} />
         </Col>
         <Col md={4}>
           <Form.Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            <option value="">All categories</option>
+            <option value="">{t('attributes.allCategories')}</option>
             {(categories ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -50,7 +52,7 @@ export function AttributeLibraryPage() {
         <Col md={4}>
           <Form.Check
             type="checkbox"
-            label="Recently used"
+            label={t('attributes.recentlyUsed') ?? ''}
             checked={recentlyUsed}
             onChange={(e) => setRecentlyUsed(e.target.checked)}
           />
@@ -63,16 +65,16 @@ export function AttributeLibraryPage() {
         onDelete={handleDelete}
         extra={
           <Button size="sm" onClick={() => { setSelectedId(null); setShowModal(true); }}>
-            New attribute
+            {t('attributes.newAttribute')}
           </Button>
         }
       />
 
       <DataTable
         columns={[
-          { key: 'name', header: 'Name', render: (a) => a.name },
-          { key: 'type', header: 'Type', render: (a) => a.type },
-          { key: 'category', header: 'Category', render: (a) => a.category.name },
+          { key: 'name', header: t('common.name'), render: (a) => a.name },
+          { key: 'type', header: t('common.type'), render: (a) => a.type },
+          { key: 'category', header: t('common.category'), render: (a) => a.category.name },
         ]}
         rows={attributes ?? []}
         getRowId={(a) => a.id}

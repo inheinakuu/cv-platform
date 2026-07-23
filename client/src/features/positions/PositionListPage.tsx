@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { copyPosition, deletePosition, fetchPositions } from '../../api/positions.api';
 import { createCv } from '../../api/cv.api';
 import { ApiRequestError } from '../../api/httpClient';
@@ -9,6 +10,7 @@ import { Toolbar } from '../../components/common/Toolbar';
 import { useAuth } from '../../auth/AuthContext';
 
 export function PositionListPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -46,8 +48,12 @@ export function PositionListPage() {
   return (
     <div>
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1>Positions</h1>
-        {isRecruiter && <button className="btn btn-primary" onClick={() => navigate('/positions/new')}>New Position</button>}
+        <h1>{t('positions.title')}</h1>
+        {isRecruiter && (
+          <button className="btn btn-primary" onClick={() => navigate('/positions/new')}>
+            {t('positions.newPosition')}
+          </button>
+        )}
       </div>
 
       <Toolbar
@@ -59,12 +65,12 @@ export function PositionListPage() {
           <>
             {isRecruiter && (
               <button className="btn btn-sm btn-outline-secondary" disabled={!selectedId} onClick={handleCopy}>
-                Copy
+                {t('common.copy')}
               </button>
             )}
             {isCandidate && (
               <button className="btn btn-sm btn-outline-primary" disabled={!selectedId} onClick={handleCreateCv}>
-                Create CV
+                {t('positions.createCv')}
               </button>
             )}
           </>
@@ -73,9 +79,9 @@ export function PositionListPage() {
 
       <DataTable
         columns={[
-          { key: 'title', header: 'Title', render: (p) => p.title },
-          { key: 'attributes', header: 'Attributes', render: (p) => p.attributes.length },
-          { key: 'createdAt', header: 'Created', render: (p) => new Date(p.createdAt).toLocaleDateString() },
+          { key: 'title', header: t('common.name'), render: (p) => p.title },
+          { key: 'attributes', header: t('positions.requiredAttributes'), render: (p) => p.attributes.length },
+          { key: 'createdAt', header: t('common.createdAt'), render: (p) => new Date(p.createdAt).toLocaleDateString() },
         ]}
         rows={positions ?? []}
         getRowId={(p) => p.id}

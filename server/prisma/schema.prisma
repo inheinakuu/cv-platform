@@ -98,8 +98,11 @@ model Attribute {
 
   dropdownOptions DropdownOption[]
 
-  createdById String
-  createdBy   User   @relation("AttributeCreator", fields: [createdById], references: [id])
+  // Audit-only (req #7/#32: Attribute is a shared global entity, nobody "owns"
+  // it) — nullable + SetNull so deleting the creator's account (req #8) never
+  // blocks on or cascades into deleting an Attribute still used elsewhere.
+  createdById String?
+  createdBy   User?   @relation("AttributeCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
   version   Int      @default(0)
   createdAt DateTime @default(now())
@@ -180,8 +183,11 @@ model Position {
   title       String
   description String
 
-  createdById String
-  createdBy   User   @relation("PositionCreator", fields: [createdById], references: [id])
+  // Audit-only (req #7: all Recruiters share one workspace, no position
+  // "owner") — nullable + SetNull so deleting the creator's account never
+  // blocks on or cascades into deleting a Position/its CVs/discussion.
+  createdById String?
+  createdBy   User?   @relation("PositionCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
   maxProjects    Int      @default(5)
   requiredTagIds String[] @default([])

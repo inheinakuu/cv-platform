@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Image, Table } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 import { fetchCvView } from '../../api/cv.api';
 import { likeCv, unlikeCv } from '../../api/likes.api';
 import { MarkdownViewer } from '../../components/common/MarkdownViewer';
@@ -18,6 +19,7 @@ function formatAttributeValue(value: unknown): string {
 // Renders exactly what the server generated — nothing here is ever saved back;
 // re-opening this page always shows the candidate's current data (req #17).
 export function CvViewPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const queryClient = useQueryClient();
   const { data: cv } = useQuery({ queryKey: ['cv-view', id], queryFn: () => fetchCvView(id!), enabled: !!id });
@@ -35,7 +37,7 @@ export function CvViewPage() {
 
   return (
     <div>
-      <div className="d-flex align-items-center gap-3 mb-4">
+      <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
         {cv.candidatePhotoUrl && <Image src={cv.candidatePhotoUrl} roundedCircle width={80} height={80} style={{ objectFit: 'cover' }} />}
         <div className="flex-grow-1">
           <h1 className="mb-0">{cv.candidateName}</h1>
@@ -44,7 +46,7 @@ export function CvViewPage() {
         </div>
         <div className="text-end">
           <Badge bg={cv.qualifies ? 'success' : 'danger'} className="mb-2 d-block">
-            {cv.qualifies ? 'Meets requirements' : 'Does not meet requirements'}
+            {cv.qualifies ? t('cv.meetsRequirements') : t('cv.doesNotMeetRequirements')}
           </Badge>
           {canLike && (
             <Button
@@ -53,14 +55,14 @@ export function CvViewPage() {
               onClick={() => likeMutation.mutate()}
               disabled={likeMutation.isPending}
             >
-              {cv.likedByMe ? '★ Liked' : '☆ Like'} ({cv.likeCount})
+              {cv.likedByMe ? `★ ${t('cv.liked')}` : `☆ ${t('cv.like')}`} ({cv.likeCount})
             </Button>
           )}
         </div>
       </div>
 
-      <h5>Attributes</h5>
-      <Table>
+      <h5>{t('cv.attributes')}</h5>
+      <Table responsive>
         <tbody>
           {cv.attributes.map((row) => (
             <tr key={row.attributeId} className={row.missing ? 'table-danger' : undefined}>
@@ -75,12 +77,12 @@ export function CvViewPage() {
         </tbody>
       </Table>
 
-      <h5>Projects</h5>
+      <h5>{t('cv.projects')}</h5>
       {cv.projects.map((project) => (
         <div key={project.id} className="mb-3">
           <h6>{project.name}</h6>
           <MarkdownViewer>{project.description}</MarkdownViewer>
-          <div className="text-muted small">{project.tags.map((t) => t.tag.name).join(', ')}</div>
+          <div className="text-muted small">{project.tags.map((tag) => tag.tag.name).join(', ')}</div>
         </div>
       ))}
     </div>

@@ -12,7 +12,9 @@ cvRouter.use(requireAuth);
 const candidateOnly = requireRole(Role.CANDIDATE);
 cvRouter.get('/', candidateOnly, asyncHandler(cvController.list));
 cvRouter.post('/', candidateOnly, asyncHandler(cvController.create));
-cvRouter.delete('/:id', candidateOnly, asyncHandler(cvController.remove));
+// Admin may delete any CV (req #8); the controller branches on role to decide
+// whether the delete is scoped to the caller's own CVs or unrestricted.
+cvRouter.delete('/:id', requireRole(Role.CANDIDATE, Role.ADMIN), asyncHandler(cvController.remove));
 
 // Candidates see only their own CV; Recruiters/Admins may open any CV, strictly
 // read-only (req #19) — getCvForViewer enforces the split, not route middleware.

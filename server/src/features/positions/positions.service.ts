@@ -19,6 +19,20 @@ export function getPosition(id: string) {
   return prisma.position.findUniqueOrThrow({ where: { id }, include: positionInclude });
 }
 
+// Home page (req #22), visible to guests — small, fixed-size reads, no pagination needed.
+export function getLatestPositions(limit = 5) {
+  return prisma.position.findMany({ orderBy: { createdAt: 'desc' }, take: limit });
+}
+
+// "Popular" = most applied-to — a cheap, honest proxy for demand computed in
+// one query (orderBy on a relation _count), no per-position follow-up queries.
+export function getPopularPositions(limit = 5) {
+  return prisma.position.findMany({
+    orderBy: { cvs: { _count: 'desc' } },
+    take: limit,
+  });
+}
+
 interface CreatePositionInput {
   title: string;
   description: string;

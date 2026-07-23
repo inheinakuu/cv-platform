@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Form } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 import { fetchDiscussion, postDiscussionMessage } from '../../api/discussions.api';
 import { MarkdownViewer } from '../../components/common/MarkdownViewer';
 import { useAuth } from '../../auth/AuthContext';
@@ -10,6 +11,7 @@ const POLL_INTERVAL_MS = 3000;
 // Polling, not WebSocket: req #20 allows either, and a plain refetchInterval is
 // far easier to explain and to keep working on a single free-tier instance.
 export function DiscussionPanel({ positionId }: { positionId: string }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState('');
@@ -30,7 +32,7 @@ export function DiscussionPanel({ positionId }: { positionId: string }) {
 
   return (
     <div>
-      <h5>Discussion</h5>
+      <h5>{t('positions.discussion')}</h5>
       <div className="mb-3">
         {(messages ?? []).map((message) => (
           <div key={message.id} className="border-bottom pb-2 mb-2">
@@ -65,7 +67,7 @@ export function DiscussionPanel({ positionId }: { positionId: string }) {
             />
           </Form.Group>
           <Button size="sm" type="submit" disabled={!draft.trim() || postMutation.isPending}>
-            Send
+            {t('common.send')}
           </Button>
         </Form>
       )}

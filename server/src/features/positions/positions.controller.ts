@@ -12,6 +12,14 @@ export async function get(req: Request, res: Response) {
   res.json(await positionsService.getPosition(req.params.id));
 }
 
+export async function latest(_req: Request, res: Response) {
+  res.json(await positionsService.getLatestPositions());
+}
+
+export async function popular(_req: Request, res: Response) {
+  res.json(await positionsService.getPopularPositions());
+}
+
 const createSchema = z.object({
   title: z.string().min(1),
   description: z.string(),

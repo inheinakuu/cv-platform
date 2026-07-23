@@ -29,6 +29,9 @@ export async function listAttributes(params: ListAttributesParams) {
     },
     include: { category: true, dropdownOptions: true },
     orderBy: { name: 'asc' },
+    // The Attribute Library has no pagination UI (it's meant to stay a small,
+    // curated set, req #11/#12) — this cap is just a defensive bound (req #36).
+    take: 200,
   });
 }
 

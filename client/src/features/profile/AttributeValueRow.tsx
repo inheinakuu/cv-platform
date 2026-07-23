@@ -12,6 +12,8 @@ interface AttributeValueRowProps {
   attribute: Attribute;
   existingValue?: ProfileAttributeValue;
   onConflict: () => void;
+  // Set only when an Admin is editing another user's values (req #8) — undefined means "mine".
+  forUserId?: string;
 }
 
 function toDraft(existingValue: ProfileAttributeValue | undefined): AttributeValueInput {
@@ -30,7 +32,7 @@ function toDraft(existingValue: ProfileAttributeValue | undefined): AttributeVal
 
 // One attribute value, autosaved independently of every other one — a candidate
 // changing "English" here is exactly what makes every CV referencing it update (req #17).
-export function AttributeValueRow({ attribute, existingValue, onConflict }: AttributeValueRowProps) {
+export function AttributeValueRow({ attribute, existingValue, onConflict, forUserId }: AttributeValueRowProps) {
   const [draft, setDraft] = useState(() => toDraft(existingValue));
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function AttributeValueRow({ attribute, existingValue, onConflict }: Attr
   const status = useAutosave(
     draft,
     async (value) => {
-      await upsertAttributeValue(attribute.id, value);
+      await upsertAttributeValue(attribute.id, value, forUserId);
       setDraft((prev) => (prev.version === value.version ? { ...prev, version: prev.version + 1 } : prev));
     },
     { onConflict },

@@ -8,7 +8,8 @@
     "login": "Войти",
     "register": "Регистрация",
     "logout": "Выйти",
-    "search": "Поиск позиций..."
+    "search": "Поиск позиций...",
+    "myCvs": "Мои резюме"
   },
   "home": {
     "title": "Добро пожаловать в CV Platform",
@@ -16,7 +17,8 @@
     "latestPositions": "Последние позиции",
     "popularPositions": "Популярные позиции",
     "tagCloud": "Технологии",
-    "statistics": "Статистика"
+    "statistics": "Статистика",
+    "nothingYet": "Пока пусто."
   },
   "auth": {
     "email": "Email",
@@ -27,5 +29,80 @@
     "registerTitle": "Создать аккаунт",
     "orContinueWith": "Или продолжить с",
     "submit": "Отправить"
+  },
+  "common": {
+    "save": "Сохранить",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "view": "Открыть",
+    "copy": "Копировать",
+    "new": "Новый",
+    "send": "Отправить",
+    "createdAt": "Создано",
+    "status": "Статус",
+    "name": "Название",
+    "category": "Категория",
+    "type": "Тип",
+    "create": "Создать",
+    "title": "Заголовок",
+    "description": "Описание"
+  },
+  "profile": {
+    "me": "Обо мне",
+    "info": "Инфо",
+    "projects": "Проекты",
+    "location": "Местоположение",
+    "photo": "Фото",
+    "addAttribute": "Добавить атрибут",
+    "projectName": "Название проекта",
+    "technologyTags": "Технологии"
+  },
+  "attributes": {
+    "title": "Библиотека атрибутов",
+    "searchPlaceholder": "Поиск по названию...",
+    "allCategories": "Все категории",
+    "recentlyUsed": "Недавно использованные",
+    "newAttribute": "Новый атрибут"
+  },
+  "positions": {
+    "title": "Позиции",
+    "newPosition": "Новая позиция",
+    "editPosition": "Редактировать позицию",
+    "applicants": "Кандидаты",
+    "discussion": "Обсуждение",
+    "requiredAttributes": "Требуемые атрибуты",
+    "createCv": "Создать резюме",
+    "candidate": "Кандидат",
+    "likes": "Лайки",
+    "likedByMe": "Отмечено мной",
+    "applied": "Подано",
+    "maxProjects": "Макс. проектов в резюме",
+    "accessRules": "Атрибуты и правила доступа",
+    "accessRulesHint": "Правила доступа носят рекомендательный характер — они показывают рекрутёру отметку о соответствии, но никогда не блокируют создание резюме кандидатом.",
+    "noRule": "Без правила"
+  },
+  "cv": {
+    "attributes": "Атрибуты",
+    "projects": "Проекты",
+    "meetsRequirements": "Соответствует требованиям",
+    "doesNotMeetRequirements": "Не соответствует требованиям",
+    "liked": "Понравилось",
+    "like": "Лайк"
+  },
+  "admin": {
+    "userManagement": "Управление пользователями",
+    "editProfile": "Редактировать профиль",
+    "block": "Заблокировать",
+    "unblock": "Разблокировать",
+    "role": "Роль",
+    "joined": "Регистрация",
+    "active": "Активен",
+    "blocked": "Заблокирован"
+  },
+  "stats": {
+    "candidates": "Кандидаты",
+    "positions": "Позиции",
+    "cvs": "Резюме",
+    "likes": "Лайки"
   }
 }

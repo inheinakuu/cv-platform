@@ -17,6 +17,8 @@ import { uploadsRouter } from './features/uploads/uploads.routes';
 import { likesRouter } from './features/likes/likes.routes';
 import { discussionsRouter } from './features/discussions/discussions.routes';
 import { searchRouter } from './features/search/search.routes';
+import { usersRouter } from './features/users/users.routes';
+import { statsRouter } from './features/stats/stats.routes';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 
@@ -45,6 +47,8 @@ app.use('/api/uploads', uploadsRouter);
 app.use('/api/likes', likesRouter);
 app.use('/api/discussions', discussionsRouter);
 app.use('/api/search', searchRouter);
+app.use('/api/users', usersRouter);
+app.use('/api/stats', statsRouter);
 // Any /api/* path not matched by a router above is a genuine 404, not a client route.
 app.use('/api', notFound);
 

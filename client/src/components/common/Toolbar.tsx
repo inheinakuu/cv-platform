@@ -1,4 +1,5 @@
 import { ButtonToolbar, Button } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 
 interface ToolbarProps {
   hasSelection: boolean;
@@ -10,22 +11,23 @@ interface ToolbarProps {
 
 // Actions operate on the current DataTable selection, not per-row buttons (req #40).
 export function Toolbar({ hasSelection, onView, onEdit, onDelete, extra }: ToolbarProps) {
+  const { t } = useTranslation();
   return (
     <ButtonToolbar className="mb-2 gap-2">
       {extra}
       {onView && (
         <Button size="sm" variant="outline-secondary" disabled={!hasSelection} onClick={onView}>
-          View
+          {t('common.view')}
         </Button>
       )}
       {onEdit && (
         <Button size="sm" variant="outline-secondary" disabled={!hasSelection} onClick={onEdit}>
-          Edit
+          {t('common.edit')}
         </Button>
       )}
       {onDelete && (
         <Button size="sm" variant="outline-danger" disabled={!hasSelection} onClick={onDelete}>
-          Delete
+          {t('common.delete')}
         </Button>
       )}
     </ButtonToolbar>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Card, Form } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { createProject, fetchMyProjects } from '../../api/projects.api';
 import { MarkdownEditor } from '../../components/common/MarkdownEditor';
 import { TagInput } from '../../components/common/TagInput';
@@ -9,6 +10,7 @@ import { ProjectCard } from './ProjectCard';
 const emptyForm = { name: '', startDate: '', description: '', tagNames: [] as string[] };
 
 export function ProjectsSection() {
+  const { t } = useTranslation();
   const { data: projects, refetch } = useQuery({ queryKey: ['projects'], queryFn: fetchMyProjects });
   const [form, setForm] = useState(emptyForm);
   const [creating, setCreating] = useState(false);
@@ -27,17 +29,17 @@ export function ProjectsSection() {
 
   return (
     <div>
-      <h5>Projects</h5>
+      <h5>{t('profile.projects')}</h5>
       {(projects ?? []).map((project) => (
         <ProjectCard key={project.id} project={project} onConflict={refetch} onDeleted={refetch} />
       ))}
 
       <Card className="border-dashed">
         <Card.Body>
-          <Card.Title className="h6">New project</Card.Title>
+          <Card.Title className="h6">{t('common.new')}</Card.Title>
           <Form.Control
             className="mb-2"
-            placeholder="Name"
+            placeholder={t('profile.projectName') ?? ''}
             value={form.name}
             onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
           />

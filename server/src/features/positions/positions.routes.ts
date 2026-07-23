@@ -8,7 +8,11 @@ import * as positionsController from './positions.controller';
 export const positionsRouter = Router();
 
 // Visible to guests (req #4: unauthenticated users can view positions).
+// /latest and /popular must be registered before /:id or Express would treat
+// "latest"/"popular" as an :id value.
 positionsRouter.get('/', asyncHandler(positionsController.list));
+positionsRouter.get('/latest', asyncHandler(positionsController.latest));
+positionsRouter.get('/popular', asyncHandler(positionsController.popular));
 positionsRouter.get('/:id', asyncHandler(positionsController.get));
 
 const manage = [requireAuth, requireRole(Role.RECRUITER, Role.ADMIN)];

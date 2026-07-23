@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { fetchAttributes } from '../../api/attributes.api';
 import type { Attribute } from '../../api/attributes.api';
-import { fetchMyAttributeValues } from '../../api/pav.api';
+import { fetchAttributeValuesForUser, fetchMyAttributeValues } from '../../api/pav.api';
+
 import { AttributeValueRow } from './AttributeValueRow';
 
-export function InfoSection() {
-  const { data: existingValues, refetch } = useQuery({ queryKey: ['pav'], queryFn: fetchMyAttributeValues });
+interface InfoSectionProps {
+  // Set only when an Admin is editing another user's Info section (req #8).
+  forUserId?: string;
+}
+
+export function InfoSection({ forUserId }: InfoSectionProps) {
+  const { t } = useTranslation();
+  const { data: existingValues, refetch } = useQuery({
+    queryKey: ['pav', forUserId ?? 'me'],
+    queryFn: () => (forUserId ? fetchAttributeValuesForUser(forUserId) : fetchMyAttributeValues()),
+  });
   const { data: allAttributes } = useQuery({ queryKey: ['attributes'], queryFn: () => fetchAttributes() });
   const [pendingAttributes, setPendingAttributes] = useState<Attribute[]>([]);
   const [pickerValue, setPickerValue] = useState('');
@@ -31,14 +42,20 @@ export function InfoSection() {
 
   return (
     <div>
-      <h5>Info</h5>
+      <h5>{t('profile.info')}</h5>
       {rows.map(({ attribute, existingValue }) => (
-        <AttributeValueRow key={attribute.id} attribute={attribute} existingValue={existingValue} onConflict={refetch} />
+        <AttributeValueRow
+          key={attribute.id}
+          attribute={attribute}
+          existingValue={existingValue}
+          onConflict={refetch}
+          forUserId={forUserId}
+        />
       ))}
 
       <div className="d-flex gap-2 mt-3">
         <Form.Select value={pickerValue} onChange={(e) => setPickerValue(e.target.value)}>
-          <option value="">-- add an attribute --</option>
+          <option value="">-- {t('profile.addAttribute')} --</option>
           {availableToAdd.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name} ({a.category.name})
@@ -46,7 +63,7 @@ export function InfoSection() {
           ))}
         </Form.Select>
         <Button variant="outline-primary" disabled={!pickerValue} onClick={handleAdd}>
-          Add
+          {t('profile.addAttribute')}
         </Button>
       </div>
     </div>

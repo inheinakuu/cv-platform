@@ -39,6 +39,14 @@ export function fetchPositions() {
   return httpClient.get<Position[]>('/positions');
 }
 
+export function fetchLatestPositions() {
+  return httpClient.get<Position[]>('/positions/latest');
+}
+
+export function fetchPopularPositions() {
+  return httpClient.get<Position[]>('/positions/popular');
+}
+
 export function fetchPosition(id: string) {
   return httpClient.get<Position>(`/positions/${id}`);
 }

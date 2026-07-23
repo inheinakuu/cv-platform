@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Form, Row, Col } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 import {
   ALLOWED_OPERATORS,
   createPosition,
@@ -23,6 +24,7 @@ export function PositionFormPage() {
 }
 
 function CreatePositionForm({ onCreated }: { onCreated: (id: string) => void }) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
 
@@ -33,23 +35,24 @@ function CreatePositionForm({ onCreated }: { onCreated: (id: string) => void }) 
 
   return (
     <div>
-      <h1>New Position</h1>
+      <h1>{t('positions.newPosition')}</h1>
       <Form.Group className="mb-3">
-        <Form.Label>Title</Form.Label>
+        <Form.Label>{t('common.title')}</Form.Label>
         <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>Description</Form.Label>
+        <Form.Label>{t('common.description')}</Form.Label>
         <MarkdownEditor value={description} onChange={setDescription} />
       </Form.Group>
       <Button disabled={!title} onClick={handleSubmit}>
-        Create
+        {t('common.create')}
       </Button>
     </div>
   );
 }
 
 function EditPositionPage({ positionId }: { positionId: string }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: position, refetch } = useQuery({
@@ -106,22 +109,22 @@ function EditPositionPage({ positionId }: { positionId: string }) {
   return (
     <div>
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1>Edit Position</h1>
+        <h1>{t('positions.editPosition')}</h1>
         <Button variant="secondary" size="sm" onClick={() => navigate(`/positions/${positionId}`)}>
-          View
+          {t('common.view')}
         </Button>
       </div>
 
       <Form.Group className="mb-3">
-        <Form.Label>Title</Form.Label>
+        <Form.Label>{t('common.title')}</Form.Label>
         <Form.Control value={effectiveTitle} onChange={(e) => setTitle(e.target.value)} />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>Description</Form.Label>
+        <Form.Label>{t('common.description')}</Form.Label>
         <MarkdownEditor value={effectiveDescription} onChange={setDescription} />
       </Form.Group>
       <Form.Group className="mb-3" style={{ maxWidth: 200 }}>
-        <Form.Label>Max projects shown on CV</Form.Label>
+        <Form.Label>{t('positions.maxProjects')}</Form.Label>
         <Form.Control
           type="number"
           min={1}
@@ -130,11 +133,8 @@ function EditPositionPage({ positionId }: { positionId: string }) {
         />
       </Form.Group>
 
-      <h5>Attributes &amp; access rules</h5>
-      <p className="text-muted small">
-        Access rules are advisory only — they show a pass/fail badge to recruiters, they never block a candidate from
-        creating a CV (req #14).
-      </p>
+      <h5>{t('positions.accessRules')}</h5>
+      <p className="text-muted small">{t('positions.accessRulesHint')}</p>
       {(allAttributes ?? []).map((attribute) => {
         const rule = effectiveRules.get(attribute.id);
         const operators = ALLOWED_OPERATORS[attribute.type];
@@ -158,7 +158,7 @@ function EditPositionPage({ positionId }: { positionId: string }) {
                       updateRule(attribute.id, { operator: (e.target.value || undefined) as AccessOperator | undefined })
                     }
                   >
-                    <option value="">No rule</option>
+                    <option value="">{t('positions.noRule')}</option>
                     {operators.map((op) => (
                       <option key={op} value={op}>
                         {op}
@@ -183,7 +183,7 @@ function EditPositionPage({ positionId }: { positionId: string }) {
       })}
 
       <Button className="mt-3" onClick={handleSave}>
-        Save
+        {t('common.save')}
       </Button>
     </div>
   );

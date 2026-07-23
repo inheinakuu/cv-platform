@@ -27,6 +27,14 @@ export async function deleteOwnCv(id: string, candidateId: string) {
   }
 }
 
+// Admin bypass of the candidate-ownership check (req #8: edit/manage others' CVs).
+export async function deleteCvAsAdmin(id: string) {
+  const result = await prisma.cV.deleteMany({ where: { id } });
+  if (result.count === 0) {
+    throw new ApiError(404, 'CV not found');
+  }
+}
+
 // The read-time projection at the heart of the app (req #15/#16/#17/#18/#29):
 // nothing here is ever persisted, so every open reflects the candidate's
 // current Profile/Attribute values, not whatever they were when the CV was created.
@@ -132,5 +140,8 @@ export function listCvsForPosition(positionId: string) {
       likes: { select: { recruiterId: true } },
     },
     orderBy: { createdAt: 'desc' },
+    // Defensive bound (req #36) — a single position's applicant table has no
+    // pagination UI yet, this just prevents an unbounded read on a very popular posting.
+    take: 200,
   });
 }

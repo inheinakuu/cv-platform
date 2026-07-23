@@ -32,7 +32,11 @@ export async function view(req: Request, res: Response) {
 }
 
 export async function remove(req: Request, res: Response) {
-  await cvService.deleteOwnCv(req.params.id, req.user!.id);
+  if (req.user!.role === Role.ADMIN) {
+    await cvService.deleteCvAsAdmin(req.params.id);
+  } else {
+    await cvService.deleteOwnCv(req.params.id, req.user!.id);
+  }
   res.status(204).end();
 }
 

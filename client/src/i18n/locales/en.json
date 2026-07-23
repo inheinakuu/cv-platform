@@ -8,7 +8,8 @@
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
-    "search": "Search positions..."
+    "search": "Search positions...",
+    "myCvs": "My CVs"
   },
   "home": {
     "title": "Welcome to CV Platform",
@@ -16,7 +17,8 @@
     "latestPositions": "Latest Positions",
     "popularPositions": "Most Popular Positions",
     "tagCloud": "Technology Tags",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "nothingYet": "Nothing here yet."
   },
   "auth": {
     "email": "Email",
@@ -27,5 +29,80 @@
     "registerTitle": "Create an account",
     "orContinueWith": "Or continue with",
     "submit": "Submit"
+  },
+  "common": {
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "copy": "Copy",
+    "new": "New",
+    "send": "Send",
+    "createdAt": "Created",
+    "status": "Status",
+    "name": "Name",
+    "category": "Category",
+    "type": "Type",
+    "create": "Create",
+    "title": "Title",
+    "description": "Description"
+  },
+  "profile": {
+    "me": "Me",
+    "info": "Info",
+    "projects": "Projects",
+    "location": "Location",
+    "photo": "Photo",
+    "addAttribute": "Add an attribute",
+    "projectName": "Project name",
+    "technologyTags": "Technology tags"
+  },
+  "attributes": {
+    "title": "Attribute Library",
+    "searchPlaceholder": "Search by name...",
+    "allCategories": "All categories",
+    "recentlyUsed": "Recently used",
+    "newAttribute": "New attribute"
+  },
+  "positions": {
+    "title": "Positions",
+    "newPosition": "New Position",
+    "editPosition": "Edit Position",
+    "applicants": "Applicants",
+    "discussion": "Discussion",
+    "requiredAttributes": "Required attributes",
+    "createCv": "Create CV",
+    "candidate": "Candidate",
+    "likes": "Likes",
+    "likedByMe": "Liked by me",
+    "applied": "Applied",
+    "maxProjects": "Max projects shown on CV",
+    "accessRules": "Attributes & access rules",
+    "accessRulesHint": "Access rules are advisory only — they show a pass/fail badge to recruiters, they never block a candidate from creating a CV.",
+    "noRule": "No rule"
+  },
+  "cv": {
+    "attributes": "Attributes",
+    "projects": "Projects",
+    "meetsRequirements": "Meets requirements",
+    "doesNotMeetRequirements": "Does not meet requirements",
+    "liked": "Liked",
+    "like": "Like"
+  },
+  "admin": {
+    "userManagement": "User Management",
+    "editProfile": "Edit profile",
+    "block": "Block",
+    "unblock": "Unblock",
+    "role": "Role",
+    "joined": "Joined",
+    "active": "Active",
+    "blocked": "Blocked"
+  },
+  "stats": {
+    "candidates": "Candidates",
+    "positions": "Positions",
+    "cvs": "CVs",
+    "likes": "Likes"
   }
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
-import { fetchMyProfile, updateMyProfile } from '../../api/profile.api';
+import { useTranslation } from 'react-i18next';
+import { fetchMyProfile, fetchProfileForUser, updateMyProfile, updateProfileForUser } from '../../api/profile.api';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { AutosaveStatusBadge } from '../../components/common/AutosaveStatusBadge';
 import { useAutosave } from '../../hooks/useAutosave';
@@ -14,8 +15,17 @@ interface MeDraft {
   photoUrl: string;
 }
 
-export function MeSection() {
-  const { data, refetch } = useQuery({ queryKey: ['profile', 'me'], queryFn: fetchMyProfile });
+interface MeSectionProps {
+  // Set only when an Admin is editing another user's Me section (req #8).
+  forUserId?: string;
+}
+
+export function MeSection({ forUserId }: MeSectionProps) {
+  const { t } = useTranslation();
+  const { data, refetch } = useQuery({
+    queryKey: ['profile', forUserId ?? 'me'],
+    queryFn: () => (forUserId ? fetchProfileForUser(forUserId) : fetchMyProfile()),
+  });
   const [draft, setDraft] = useState<MeDraft | null>(null);
 
   // Loads the server's Profile into local editable state once, and again after a
@@ -37,13 +47,15 @@ export function MeSection() {
     draft,
     async (value) => {
       if (!value) return;
-      await updateMyProfile({
+      const input = {
         version: value.version,
         firstName: value.firstName,
         lastName: value.lastName,
         location: value.location || undefined,
         photoUrl: value.photoUrl || undefined,
-      });
+      };
+      if (forUserId) await updateProfileForUser(forUserId, input);
+      else await updateMyProfile(input);
       setDraft((prev) => (prev && prev.version === value.version ? { ...prev, version: prev.version + 1 } : prev));
     },
     { onConflict: () => refetch() },
@@ -58,22 +70,22 @@ export function MeSection() {
   return (
     <div>
       <h5 className="d-flex align-items-center">
-        Me <AutosaveStatusBadge status={status} />
+        {t('profile.me')} <AutosaveStatusBadge status={status} />
       </h5>
       <Form.Group className="mb-3">
-        <Form.Label>First name</Form.Label>
+        <Form.Label>{t('auth.firstName')}</Form.Label>
         <Form.Control value={draft.firstName} onChange={(e) => updateField('firstName', e.target.value)} />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>Last name</Form.Label>
+        <Form.Label>{t('auth.lastName')}</Form.Label>
         <Form.Control value={draft.lastName} onChange={(e) => updateField('lastName', e.target.value)} />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>Location</Form.Label>
+        <Form.Label>{t('profile.location')}</Form.Label>
         <Form.Control value={draft.location} onChange={(e) => updateField('location', e.target.value)} />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>Photo</Form.Label>
+        <Form.Label>{t('profile.photo')}</Form.Label>
         <ImageUploader value={draft.photoUrl || null} onChange={(url) => updateField('photoUrl', url)} />
       </Form.Group>
     </div>

@@ -19,6 +19,11 @@ export function fetchMyAttributeValues() {
   return httpClient.get<ProfileAttributeValue[]>('/profile/attribute-values');
 }
 
+// Admin equivalent (req #8: edit others' data) — same shape, different owner.
+export function fetchAttributeValuesForUser(userId: string) {
+  return httpClient.get<ProfileAttributeValue[]>(`/users/${userId}/attribute-values`);
+}
+
 export interface AttributeValueInput {
   version: number;
   valueString?: string;
@@ -30,6 +35,9 @@ export interface AttributeValueInput {
   valueDropdownOptionId?: string;
 }
 
-export function upsertAttributeValue(attributeId: string, input: AttributeValueInput) {
-  return httpClient.put<void>(`/profile/attribute-values/${attributeId}`, input);
+// `forUserId` routes through the admin endpoint instead of "my own" — same
+// upsert-with-version semantics on the server either way.
+export function upsertAttributeValue(attributeId: string, input: AttributeValueInput, forUserId?: string) {
+  const path = forUserId ? `/users/${forUserId}/attribute-values/${attributeId}` : `/profile/attribute-values/${attributeId}`;
+  return httpClient.put<void>(path, input);
 }
