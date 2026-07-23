@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { copyPosition, deletePosition, fetchPositions } from '../../api/positions.api';
@@ -14,7 +14,12 @@ export function PositionListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: positions } = useQuery({ queryKey: ['positions'], queryFn: fetchPositions });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tagId = searchParams.get('tag') ?? undefined;
+  const { data: positions } = useQuery({
+    queryKey: ['positions', tagId ?? null],
+    queryFn: () => fetchPositions(tagId),
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const isRecruiter = user?.role === 'RECRUITER' || user?.role === 'ADMIN';
@@ -55,6 +60,15 @@ export function PositionListPage() {
           </button>
         )}
       </div>
+
+      {tagId && (
+        <div className="alert alert-secondary d-flex justify-content-between align-items-center py-2">
+          <span>{t('positions.filteredByTag')}</span>
+          <button className="btn btn-sm btn-outline-secondary" onClick={() => setSearchParams({})}>
+            {t('positions.clearFilter')}
+          </button>
+        </div>
+      )}
 
       <Toolbar
         hasSelection={!!selectedId}

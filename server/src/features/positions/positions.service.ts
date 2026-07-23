@@ -1,4 +1,4 @@
-import { AccessOperator } from '@prisma/client';
+import { AccessOperator, CvStatus } from '@prisma/client';
 import { prisma } from '../../prisma';
 import { PageParams } from '../../shared/pagination';
 import { ApiError } from '../../shared/ApiError';
@@ -7,8 +7,13 @@ import { isOperatorAllowed } from '../../domain/accessRules/allowedOperators';
 
 const positionInclude = { attributes: { include: { attribute: true } } } as const;
 
-export function listPositions(page: PageParams) {
+interface ListPositionsParams {
+  tagId?: string;
+}
+
+export function listPositions(page: PageParams, params: ListPositionsParams = {}) {
   return prisma.position.findMany({
+    where: params.tagId ? { requiredTagIds: { has: params.tagId } } : undefined,
     include: positionInclude,
     orderBy: { createdAt: 'desc' },
     ...page,
@@ -20,17 +25,24 @@ export function getPosition(id: string) {
 }
 
 // Home page (req #22), visible to guests — small, fixed-size reads, no pagination needed.
+// "Most recently created or updated" — updatedAt already covers a freshly
+// created row too (it's set to the same instant as createdAt on insert).
 export function getLatestPositions(limit = 5) {
-  return prisma.position.findMany({ orderBy: { createdAt: 'desc' }, take: limit });
+  return prisma.position.findMany({ orderBy: { updatedAt: 'desc' }, take: limit });
 }
 
-// "Popular" = most applied-to — a cheap, honest proxy for demand computed in
-// one query (orderBy on a relation _count), no per-position follow-up queries.
-export function getPopularPositions(limit = 5) {
-  return prisma.position.findMany({
-    orderBy: { cvs: { _count: 'desc' } },
-    take: limit,
+// "Popular" = top 5 by number of SUBMITTED CVs (req #22) — Prisma's relation
+// _count in orderBy can't be filtered by status, so this fetches every
+// position's submitted-CV count in one query and sorts in memory instead of
+// issuing one filtered count query per position (req #37).
+export async function getPopularPositions(limit = 5) {
+  const positions = await prisma.position.findMany({
+    include: { _count: { select: { cvs: { where: { status: CvStatus.SUBMITTED } } } } },
   });
+  return positions
+    .sort((a, b) => b._count.cvs - a._count.cvs)
+    .slice(0, limit)
+    .map(({ _count, ...position }) => position);
 }
 
 interface CreatePositionInput {

@@ -24,7 +24,10 @@ export function InfoSection({ forUserId }: InfoSectionProps) {
   const [pickerValue, setPickerValue] = useState('');
 
   const chosenIds = new Set([...(existingValues ?? []).map((v) => v.attributeId), ...pendingAttributes.map((a) => a.id)]);
-  const availableToAdd = (allAttributes ?? []).filter((a) => !chosenIds.has(a.id));
+  // Built-ins (First/Last Name, Location, Photo) live in the Me section, not
+  // here — they're Attributes so a Position can reference them, but they're
+  // not something a candidate selects into their own Info list.
+  const availableToAdd = (allAttributes ?? []).filter((a) => !chosenIds.has(a.id) && !a.isBuiltIn);
 
   const rows = [
     ...(existingValues ?? []).map((v) => ({ attribute: v.attribute, existingValue: v })),

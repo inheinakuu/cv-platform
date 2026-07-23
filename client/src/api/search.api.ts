@@ -13,9 +13,18 @@ export interface CandidateSearchHit {
   lastName: string;
 }
 
+export interface CvSearchHit {
+  id: string;
+  positionId: string;
+  positionTitle: string;
+  candidateName: string;
+  likeCount: number;
+}
+
 export interface SearchResults {
   positions: PositionSearchHit[];
   candidates: CandidateSearchHit[];
+  cvs: CvSearchHit[];
 }
 
 export function search(query: string) {

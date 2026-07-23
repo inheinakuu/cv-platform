@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Form } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { fetchDiscussion, postDiscussionMessage } from '../../api/discussions.api';
+import type { DiscussionMessage } from '../../api/discussions.api';
 import { MarkdownViewer } from '../../components/common/MarkdownViewer';
 import { useAuth } from '../../auth/AuthContext';
 
@@ -37,11 +39,7 @@ export function DiscussionPanel({ positionId }: { positionId: string }) {
         {(messages ?? []).map((message) => (
           <div key={message.id} className="border-bottom pb-2 mb-2">
             <div className="d-flex justify-content-between text-muted small">
-              <span>
-                {message.author.profile
-                  ? `${message.author.profile.firstName} ${message.author.profile.lastName}`
-                  : 'Unknown'}
-              </span>
+              <AuthorName message={message} />
               <span>{new Date(message.createdAt).toLocaleString()}</span>
             </div>
             <MarkdownViewer>{message.body}</MarkdownViewer>
@@ -73,4 +71,19 @@ export function DiscussionPanel({ positionId }: { positionId: string }) {
       )}
     </div>
   );
+}
+
+// The author name links to the candidate's public profile view, but only for
+// a staff viewer (req: "if page is viewed by Recruiters") and only when the
+// author is actually a Candidate — Recruiter/Admin authors have no public
+// profile page (only the owner and Admins ever see a full profile).
+function AuthorName({ message }: { message: DiscussionMessage }) {
+  const { user } = useAuth();
+  const name = message.author.profile ? `${message.author.profile.firstName} ${message.author.profile.lastName}` : 'Unknown';
+  const isStaffViewer = user?.role === 'RECRUITER' || user?.role === 'ADMIN';
+
+  if (isStaffViewer && message.author.role === 'CANDIDATE') {
+    return <Link to={`/candidates/${message.authorId}`}>{name}</Link>;
+  }
+  return <span>{name}</span>;
 }

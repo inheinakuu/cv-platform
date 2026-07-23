@@ -1,12 +1,16 @@
-import { AccessOperator, AttributeType, ProfileAttributeValue } from '@prisma/client';
+import { AccessOperator, AttributeType } from '@prisma/client';
+import { AttributeValueShape } from '../attributeValues/resolveAttributeValue';
 
 // Every branch does a typed, in-memory comparison — operator and compareValue
 // never reach a SQL string, so there's no injection surface here at all.
+// Takes the narrow AttributeValueShape (not the full ProfileAttributeValue
+// row) so a synthetic value built from Profile for built-in attributes
+// (see resolveAttributeValue.ts) satisfies it without faking unrelated columns.
 export function evaluateRule(
   attributeType: AttributeType,
   operator: AccessOperator,
   compareValue: string,
-  actualValue: ProfileAttributeValue | null,
+  actualValue: AttributeValueShape | null,
 ): boolean {
   if (!actualValue) return false;
 

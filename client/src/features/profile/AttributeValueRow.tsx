@@ -3,8 +3,7 @@ import { Form, Row, Col } from 'react-bootstrap';
 import type { Attribute } from '../../api/attributes.api';
 import type { AttributeValueInput, ProfileAttributeValue } from '../../api/pav.api';
 import { upsertAttributeValue } from '../../api/pav.api';
-import { MarkdownEditor } from '../../components/common/MarkdownEditor';
-import { ImageUploader } from '../../components/common/ImageUploader';
+import { AttributeValueInputControl } from '../../components/common/AttributeValueInputControl';
 import { AutosaveStatusBadge } from '../../components/common/AutosaveStatusBadge';
 import { useAutosave } from '../../hooks/useAutosave';
 
@@ -51,8 +50,8 @@ export function AttributeValueRow({ attribute, existingValue, onConflict, forUse
     { onConflict },
   );
 
-  function updateField<K extends keyof AttributeValueInput>(field: K, fieldValue: AttributeValueInput[K]) {
-    setDraft((prev) => ({ ...prev, [field]: fieldValue }));
+  function updateField(patch: Partial<AttributeValueInput>) {
+    setDraft((prev) => ({ ...prev, ...patch }));
   }
 
   const isMissing =
@@ -70,63 +69,12 @@ export function AttributeValueRow({ attribute, existingValue, onConflict, forUse
         <AutosaveStatusBadge status={status} />
       </Col>
       <Col md={9}>
-        {attribute.type === 'STRING' && (
-          <Form.Control value={draft.valueString ?? ''} onChange={(e) => updateField('valueString', e.target.value)} />
-        )}
-        {attribute.type === 'MARKDOWN' && (
-          <MarkdownEditor value={draft.valueString ?? ''} onChange={(v) => updateField('valueString', v)} rows={3} />
-        )}
-        {attribute.type === 'IMAGE' && (
-          <ImageUploader value={draft.valueString ?? null} onChange={(url) => updateField('valueString', url)} />
-        )}
-        {attribute.type === 'NUMBER' && (
-          <Form.Control
-            type="number"
-            value={draft.valueNumber ?? ''}
-            onChange={(e) => updateField('valueNumber', e.target.value === '' ? undefined : Number(e.target.value))}
-          />
-        )}
-        {attribute.type === 'BOOLEAN' && (
-          <Form.Check
-            type="checkbox"
-            checked={draft.valueBoolean ?? false}
-            onChange={(e) => updateField('valueBoolean', e.target.checked)}
-          />
-        )}
-        {attribute.type === 'DATE' && (
-          <Form.Control
-            type="date"
-            value={draft.valueDate?.slice(0, 10) ?? ''}
-            onChange={(e) => updateField('valueDate', e.target.value)}
-          />
-        )}
-        {attribute.type === 'PERIOD' && (
-          <div className="d-flex gap-2">
-            <Form.Control
-              type="date"
-              value={draft.valueDateStart?.slice(0, 10) ?? ''}
-              onChange={(e) => updateField('valueDateStart', e.target.value)}
-            />
-            <Form.Control
-              type="date"
-              value={draft.valueDateEnd?.slice(0, 10) ?? ''}
-              onChange={(e) => updateField('valueDateEnd', e.target.value)}
-            />
-          </div>
-        )}
-        {attribute.type === 'DROPDOWN' && (
-          <Form.Select
-            value={draft.valueDropdownOptionId ?? ''}
-            onChange={(e) => updateField('valueDropdownOptionId', e.target.value || undefined)}
-          >
-            <option value="">-- choose --</option>
-            {attribute.dropdownOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </Form.Select>
-        )}
+        <AttributeValueInputControl
+          type={attribute.type}
+          value={draft}
+          dropdownOptions={attribute.dropdownOptions}
+          onChange={updateField}
+        />
       </Col>
     </Row>
   );

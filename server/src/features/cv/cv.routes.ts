@@ -12,6 +12,7 @@ cvRouter.use(requireAuth);
 const candidateOnly = requireRole(Role.CANDIDATE);
 cvRouter.get('/', candidateOnly, asyncHandler(cvController.list));
 cvRouter.post('/', candidateOnly, asyncHandler(cvController.create));
+cvRouter.post('/:id/publish', candidateOnly, asyncHandler(cvController.publish));
 // Admin may delete any CV (req #8); the controller branches on role to decide
 // whether the delete is scoped to the caller's own CVs or unrestricted.
 cvRouter.delete('/:id', requireRole(Role.CANDIDATE, Role.ADMIN), asyncHandler(cvController.remove));

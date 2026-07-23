@@ -15,6 +15,7 @@ import { PositionDetailPage } from './features/positions/PositionDetailPage';
 import { CvListPage } from './features/cvList/CvListPage';
 import { CvViewPage } from './features/cvView/CvViewPage';
 import { SearchResultsPage } from './features/search/SearchResultsPage';
+import { CandidatePublicProfilePage } from './features/candidates/CandidatePublicProfilePage';
 import { UserManagementPage } from './features/admin/UserManagementPage';
 import { AdminUserProfilePage } from './features/admin/AdminUserProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -42,6 +43,7 @@ function App() {
             <Route path="/attributes" element={<AttributeLibraryPage />} />
             <Route path="/positions/new" element={<PositionFormPage />} />
             <Route path="/positions/:id/edit" element={<PositionFormPage />} />
+            <Route path="/candidates/:id" element={<CandidatePublicProfilePage />} />
           </Route>
 
           <Route element={<RequireRole roles={['ADMIN']} />}>

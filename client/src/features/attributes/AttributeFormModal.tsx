@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Form, Button } from 'react-bootstrap';
+import { Modal, Form, Button, Badge } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCategories } from '../../api/categories.api';
 import { createAttribute, updateAttribute } from '../../api/attributes.api';
@@ -19,6 +19,7 @@ interface AttributeFormModalProps {
 export function AttributeFormModal({ show, onClose, onSaved, editing }: AttributeFormModalProps) {
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [type, setType] = useState<AttributeType>('STRING');
   const [categoryId, setCategoryId] = useState('');
   const [dropdownOptionsText, setDropdownOptionsText] = useState('');
@@ -26,10 +27,12 @@ export function AttributeFormModal({ show, onClose, onSaved, editing }: Attribut
   useEffect(() => {
     if (editing) {
       setName(editing.name);
+      setDescription(editing.description ?? '');
       setType(editing.type);
       setCategoryId(editing.categoryId);
     } else {
       setName('');
+      setDescription('');
       setType('STRING');
       setCategoryId('');
       setDropdownOptionsText('');
@@ -38,10 +41,11 @@ export function AttributeFormModal({ show, onClose, onSaved, editing }: Attribut
 
   async function handleSave() {
     if (editing) {
-      await updateAttribute(editing.id, { version: editing.version, name, categoryId });
+      await updateAttribute(editing.id, { version: editing.version, name, description, categoryId });
     } else {
       await createAttribute({
         name,
+        description: description || undefined,
         type,
         categoryId,
         dropdownOptions:
@@ -54,12 +58,19 @@ export function AttributeFormModal({ show, onClose, onSaved, editing }: Attribut
   return (
     <Modal show={show} onHide={onClose}>
       <Modal.Header closeButton>
-        <Modal.Title>{editing ? 'Edit attribute' : 'New attribute'}</Modal.Title>
+        <Modal.Title>
+          {editing ? 'Edit attribute' : 'New attribute'}{' '}
+          {editing?.isBuiltIn && <Badge bg="secondary">Built-in</Badge>}
+        </Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <Form.Group className="mb-3">
           <Form.Label>Name</Form.Label>
           <Form.Control value={name} onChange={(e) => setName(e.target.value)} />
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Form.Label>Description</Form.Label>
+          <Form.Control as="textarea" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Form.Group>
         <Form.Group className="mb-3">
           <Form.Label>Type</Form.Label>

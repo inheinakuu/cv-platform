@@ -37,6 +37,7 @@ export async function listAttributes(params: ListAttributesParams) {
 
 interface CreateAttributeInput {
   name: string;
+  description?: string;
   type: AttributeType;
   categoryId: string;
   dropdownOptions?: string[];
@@ -52,6 +53,7 @@ export async function createAttribute(input: CreateAttributeInput) {
   return prisma.attribute.create({
     data: {
       name: input.name,
+      description: input.description,
       type: input.type,
       categoryId: input.categoryId,
       createdById: input.createdById,
@@ -67,6 +69,7 @@ interface UpdateAttributeInput {
   id: string;
   expectedVersion: number;
   name?: string;
+  description?: string;
   categoryId?: string;
 }
 
@@ -75,11 +78,20 @@ export async function updateAttribute(input: UpdateAttributeInput) {
     prisma.attribute,
     { id: input.id },
     input.expectedVersion,
-    { name: input.name, categoryId: input.categoryId },
+    { name: input.name, description: input.description, categoryId: input.categoryId },
   );
 }
 
 export async function deleteAttribute(id: string) {
+  const attribute = await prisma.attribute.findUniqueOrThrow({ where: { id } });
+  // Me-section fields are built on the same Attribute engine (so they can be
+  // added to a Position template) but must always exist — req: "these
+  // attributes... cannot be removed by Recruiters." Not even Admins get a
+  // bypass here: deleting one would break every candidate's Me section and
+  // every CV/position that references it.
+  if (attribute.isBuiltIn) {
+    throw new ApiError(400, 'This is a built-in attribute and cannot be deleted');
+  }
   // Cascade delete removes ProfileAttributeValue/PositionAttribute rows for this attribute (req #38).
   await prisma.attribute.delete({ where: { id } });
 }

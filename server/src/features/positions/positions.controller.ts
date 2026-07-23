@@ -5,7 +5,8 @@ import { getPageParams } from '../../shared/pagination';
 import * as positionsService from './positions.service';
 
 export async function list(req: Request, res: Response) {
-  res.json(await positionsService.listPositions(getPageParams(req)));
+  const tagId = typeof req.query.tag === 'string' ? req.query.tag : undefined;
+  res.json(await positionsService.listPositions(getPageParams(req), { tagId }));
 }
 
 export async function get(req: Request, res: Response) {

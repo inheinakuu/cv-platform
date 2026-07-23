@@ -35,8 +35,8 @@ export interface Position {
   attributes: PositionAttributeLink[];
 }
 
-export function fetchPositions() {
-  return httpClient.get<Position[]>('/positions');
+export function fetchPositions(tagId?: string) {
+  return httpClient.get<Position[]>(`/positions${tagId ? `?tag=${tagId}` : ''}`);
 }
 
 export function fetchLatestPositions() {

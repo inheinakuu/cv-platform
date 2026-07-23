@@ -46,6 +46,16 @@ enum CvStatus {
   SUBMITTED
 }
 
+// The four mandatory "Me" fields, exposed through the same Attribute engine
+// so Recruiters can add them to a Position template — but matched by this
+// stable key (not the mutable `name`) so a rename never breaks CV generation.
+enum BuiltInKey {
+  FIRST_NAME
+  LAST_NAME
+  LOCATION
+  PHOTO
+}
+
 model User {
   id           String       @id @default(uuid())
   email        String       @unique
@@ -90,11 +100,19 @@ model Category {
 }
 
 model Attribute {
-  id         String        @id @default(uuid())
-  name       String        @unique
-  type       AttributeType
-  categoryId String
-  category   Category      @relation(fields: [categoryId], references: [id])
+  id          String        @id @default(uuid())
+  name        String        @unique
+  description String?
+  type        AttributeType
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id])
+
+  // Me-section fields (First/Last Name, Location, Photo) are ordinary
+  // Attributes so they can be added to a Position template like any other —
+  // but isBuiltIn blocks deletion, and builtInKey lets CV generation source
+  // the value from Profile instead of ProfileAttributeValue.
+  isBuiltIn  Boolean     @default(false)
+  builtInKey BuiltInKey? @unique
 
   dropdownOptions DropdownOption[]
 
@@ -196,6 +214,7 @@ model Position {
 
   version   Int      @default(0)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   attributes PositionAttribute[]
   cvs        CV[]

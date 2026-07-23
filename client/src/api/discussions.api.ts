@@ -1,4 +1,5 @@
 import { httpClient } from './httpClient';
+import type { Role } from './auth.api';
 
 export interface DiscussionMessage {
   id: string;
@@ -6,7 +7,7 @@ export interface DiscussionMessage {
   authorId: string;
   body: string;
   createdAt: string;
-  author: { profile: { firstName: string; lastName: string } | null };
+  author: { role: Role; profile: { firstName: string; lastName: string } | null };
 }
 
 export function fetchDiscussion(positionId: string) {

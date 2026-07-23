@@ -31,6 +31,11 @@ export async function view(req: Request, res: Response) {
   res.json(dto);
 }
 
+export async function publish(req: Request, res: Response) {
+  await cvService.publishCv(req.params.id, req.user!.id);
+  res.status(204).end();
+}
+
 export async function remove(req: Request, res: Response) {
   if (req.user!.role === Role.ADMIN) {
     await cvService.deleteCvAsAdmin(req.params.id);

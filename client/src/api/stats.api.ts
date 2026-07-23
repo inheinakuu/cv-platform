@@ -2,12 +2,14 @@ import { httpClient } from './httpClient';
 
 export interface StatsSummary {
   candidates: number;
+  recruiters: number;
   positions: number;
-  cvs: number;
-  likes: number;
+  submittedCvs: number;
+  cvsLast24h: number;
 }
 
 export interface TagCloudEntry {
+  id: string;
   name: string;
   count: number;
 }

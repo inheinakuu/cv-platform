@@ -78,8 +78,10 @@
     "applied": "Applied",
     "maxProjects": "Max projects shown on CV",
     "accessRules": "Attributes & access rules",
-    "accessRulesHint": "Access rules are advisory only — they show a pass/fail badge to recruiters, they never block a candidate from creating a CV.",
-    "noRule": "No rule"
+    "accessRulesHint": "A candidate can only create a CV for this position if they meet every access rule below. If they later lose access, the CV isn't deleted — it's just hidden from lists.",
+    "noRule": "No rule",
+    "filteredByTag": "Showing positions filtered by tag",
+    "clearFilter": "Clear filter"
   },
   "cv": {
     "attributes": "Attributes",
@@ -87,7 +89,9 @@
     "meetsRequirements": "Meets requirements",
     "doesNotMeetRequirements": "Does not meet requirements",
     "liked": "Liked",
-    "like": "Like"
+    "like": "Like",
+    "publish": "Publish",
+    "editInProfile": "Edit in Profile"
   },
   "admin": {
     "userManagement": "User Management",
@@ -101,8 +105,9 @@
   },
   "stats": {
     "candidates": "Candidates",
+    "recruiters": "Recruiters",
     "positions": "Positions",
-    "cvs": "CVs",
-    "likes": "Likes"
+    "submittedCvs": "Submitted CVs",
+    "cvsLast24h": "CVs (last 24h)"
   }
 }

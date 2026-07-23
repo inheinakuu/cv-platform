@@ -14,6 +14,7 @@ export async function list(req: Request, res: Response) {
 
 const createSchema = z.object({
   name: z.string().min(1),
+  description: z.string().optional(),
   type: z.nativeEnum(AttributeType),
   categoryId: z.string().uuid(),
   dropdownOptions: z.array(z.string().min(1)).optional(),
@@ -28,6 +29,7 @@ export async function create(req: Request, res: Response) {
 const updateSchema = z.object({
   version: z.number().int().nonnegative(),
   name: z.string().min(1).optional(),
+  description: z.string().optional(),
   categoryId: z.string().uuid().optional(),
 });
 
@@ -37,6 +39,7 @@ export async function update(req: Request, res: Response) {
     id: req.params.id,
     expectedVersion: input.version,
     name: input.name,
+    description: input.description,
     categoryId: input.categoryId,
   });
   res.status(204).end();

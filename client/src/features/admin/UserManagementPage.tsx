@@ -6,13 +6,15 @@ import type { Role } from '../../api/auth.api';
 import { deleteUser, fetchUsers, setUserBlocked, setUserRole } from '../../api/users.api';
 import { DataTable } from '../../components/common/DataTable';
 import { Toolbar } from '../../components/common/Toolbar';
-import { useAuth } from '../../auth/AuthContext';
 
 const ROLES: Role[] = ['CANDIDATE', 'RECRUITER', 'ADMIN'];
 
+// No self-action guards here on purpose — the spec explicitly allows an Admin
+// to remove their own Administrator role, and Admins otherwise have
+// unrestricted access. The existing delete confirmation dialog below is the
+// only safety net, same as for any other user.
 export function UserManagementPage() {
   const { t } = useTranslation();
-  const { user: me } = useAuth();
   const queryClient = useQueryClient();
   const { data: users } = useQuery({ queryKey: ['users'], queryFn: fetchUsers });
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -42,15 +44,13 @@ export function UserManagementPage() {
     await invalidate();
   }
 
-  const isSelf = selected?.id === me?.id;
-
   return (
     <div>
       <h1>{t('admin.userManagement')}</h1>
 
       <Toolbar
         hasSelection={!!selected}
-        onDelete={!isSelf ? handleDelete : undefined}
+        onDelete={handleDelete}
         extra={
           selected && (
             <>
@@ -59,7 +59,6 @@ export function UserManagementPage() {
                 style={{ width: 'auto' }}
                 value={selected.role}
                 onChange={(e) => handleRoleChange(e.target.value as Role)}
-                disabled={isSelf}
               >
                 {ROLES.map((role) => (
                   <option key={role} value={role}>
@@ -67,7 +66,7 @@ export function UserManagementPage() {
                   </option>
                 ))}
               </select>
-              <button className="btn btn-sm btn-outline-warning" onClick={handleToggleBlocked} disabled={isSelf}>
+              <button className="btn btn-sm btn-outline-warning" onClick={handleToggleBlocked}>
                 {selected.blocked ? t('admin.unblock') : t('admin.block')}
               </button>
               <Link className="btn btn-sm btn-outline-secondary" to={`/admin/users/${selected.id}/profile`}>

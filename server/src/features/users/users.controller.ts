@@ -14,18 +14,18 @@ const roleSchema = z.object({ role: z.nativeEnum(Role) });
 
 export async function setRole(req: Request, res: Response) {
   const { role } = roleSchema.parse(req.body);
-  res.json(await usersService.setRole(req.params.id, role, req.user!.id));
+  res.json(await usersService.setRole(req.params.id, role));
 }
 
 const blockedSchema = z.object({ blocked: z.boolean() });
 
 export async function setBlocked(req: Request, res: Response) {
   const { blocked } = blockedSchema.parse(req.body);
-  res.json(await usersService.setBlocked(req.params.id, blocked, req.user!.id));
+  res.json(await usersService.setBlocked(req.params.id, blocked));
 }
 
 export async function remove(req: Request, res: Response) {
-  await usersService.deleteUser(req.params.id, req.user!.id);
+  await usersService.deleteUser(req.params.id);
   res.status(204).end();
 }
 

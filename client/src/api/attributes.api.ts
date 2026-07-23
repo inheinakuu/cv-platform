@@ -11,10 +11,12 @@ export interface DropdownOption {
 export interface Attribute {
   id: string;
   name: string;
+  description: string | null;
   type: AttributeType;
   categoryId: string;
   category: Category;
   dropdownOptions: DropdownOption[];
+  isBuiltIn: boolean;
   version: number;
 }
 
@@ -29,6 +31,7 @@ export function fetchAttributes(params: { prefix?: string; categoryId?: string; 
 
 export function createAttribute(input: {
   name: string;
+  description?: string;
   type: AttributeType;
   categoryId: string;
   dropdownOptions?: string[];
@@ -36,7 +39,10 @@ export function createAttribute(input: {
   return httpClient.post<Attribute>('/attributes', input);
 }
 
-export function updateAttribute(id: string, input: { version: number; name?: string; categoryId?: string }) {
+export function updateAttribute(
+  id: string,
+  input: { version: number; name?: string; description?: string; categoryId?: string },
+) {
   return httpClient.put<void>(`/attributes/${id}`, input);
 }
 

@@ -2,7 +2,11 @@ import { prisma } from '../../prisma';
 
 // Discussion reads are public (req #4), so the author relation must never
 // select passwordHash/providerId etc. — only what's safe to show a guest.
-const authorSelect = { author: { select: { id: true, profile: { select: { firstName: true, lastName: true } } } } } as const;
+// `role` lets the client decide whether to link the name to the candidate
+// public-profile view (req: only makes sense for Candidate authors).
+const authorSelect = {
+  author: { select: { id: true, role: true, profile: { select: { firstName: true, lastName: true } } } },
+} as const;
 
 // `after` is a createdAt timestamp, not the message id — ids are random UUIDs
 // (see schema), so comparing them wouldn't reflect insertion order at all.

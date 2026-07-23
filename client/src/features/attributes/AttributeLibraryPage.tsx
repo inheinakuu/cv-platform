@@ -62,7 +62,7 @@ export function AttributeLibraryPage() {
       <Toolbar
         hasSelection={!!selected}
         onEdit={() => setShowModal(true)}
-        onDelete={handleDelete}
+        onDelete={selected && !selected.isBuiltIn ? handleDelete : undefined}
         extra={
           <Button size="sm" onClick={() => { setSelectedId(null); setShowModal(true); }}>
             {t('attributes.newAttribute')}
@@ -72,7 +72,7 @@ export function AttributeLibraryPage() {
 
       <DataTable
         columns={[
-          { key: 'name', header: t('common.name'), render: (a) => a.name },
+          { key: 'name', header: t('common.name'), render: (a) => (a.isBuiltIn ? `${a.name} 🔒` : a.name) },
           { key: 'type', header: t('common.type'), render: (a) => a.type },
           { key: 'category', header: t('common.category'), render: (a) => a.category.name },
         ]}

@@ -41,9 +41,10 @@ export function HomePage() {
           {stats && (
             <Row className="g-3">
               <StatCard label={t('stats.candidates')} value={stats.candidates} />
+              <StatCard label={t('stats.recruiters')} value={stats.recruiters} />
               <StatCard label={t('stats.positions')} value={stats.positions} />
-              <StatCard label={t('stats.cvs')} value={stats.cvs} />
-              <StatCard label={t('stats.likes')} value={stats.likes} />
+              <StatCard label={t('stats.submittedCvs')} value={stats.submittedCvs} />
+              <StatCard label={t('stats.cvsLast24h')} value={stats.cvsLast24h} />
             </Row>
           )}
         </Col>
