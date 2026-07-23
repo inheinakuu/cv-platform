@@ -13,8 +13,7 @@ import { useAuth } from '../../auth/AuthContext';
 export function PositionDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { user } = useAuth();
-  const isStaff = user?.role === 'RECRUITER' || user?.role === 'ADMIN';
+  const { isStaff } = useAuth();
 
   const { data: position } = useQuery({
     queryKey: ['position', id],

@@ -78,11 +78,10 @@ export function DiscussionPanel({ positionId }: { positionId: string }) {
 // author is actually a Candidate — Recruiter/Admin authors have no public
 // profile page (only the owner and Admins ever see a full profile).
 function AuthorName({ message }: { message: DiscussionMessage }) {
-  const { user } = useAuth();
+  const { isStaff } = useAuth();
   const name = message.author.profile ? `${message.author.profile.firstName} ${message.author.profile.lastName}` : 'Unknown';
-  const isStaffViewer = user?.role === 'RECRUITER' || user?.role === 'ADMIN';
 
-  if (isStaffViewer && message.author.role === 'CANDIDATE') {
+  if (isStaff && message.author.role === 'CANDIDATE') {
     return <Link to={`/candidates/${message.authorId}`}>{name}</Link>;
   }
   return <span>{name}</span>;

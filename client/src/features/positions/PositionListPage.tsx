@@ -11,7 +11,7 @@ import { useAuth } from '../../auth/AuthContext';
 
 export function PositionListPage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, isStaff: isRecruiter } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,7 +22,6 @@ export function PositionListPage() {
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const isRecruiter = user?.role === 'RECRUITER' || user?.role === 'ADMIN';
   const isCandidate = user?.role === 'CANDIDATE';
 
   async function handleCreateCv() {

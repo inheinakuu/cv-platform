@@ -7,6 +7,9 @@ import type { CurrentUser } from '../api/auth.api';
 interface AuthContextValue {
   user: CurrentUser | undefined;
   isLoading: boolean;
+  // Recruiter or Admin — computed once here since several pages need it
+  // (Position/CV visibility, the "linked to public profile" rule, nav links).
+  isStaff: boolean;
   refetchUser: () => Promise<unknown>;
 }
 
@@ -21,8 +24,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const refetchUser = () => queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+  const isStaff = data?.role === 'RECRUITER' || data?.role === 'ADMIN';
 
-  return <AuthContext.Provider value={{ user: data, isLoading, refetchUser }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user: data, isLoading, isStaff, refetchUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

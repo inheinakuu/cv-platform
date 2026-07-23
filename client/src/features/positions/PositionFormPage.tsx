@@ -12,6 +12,7 @@ import {
 } from '../../api/positions.api';
 import type { AccessOperator, PositionAttributeRuleInput } from '../../api/positions.api';
 import { fetchAttributes } from '../../api/attributes.api';
+import type { Attribute } from '../../api/attributes.api';
 import { MarkdownEditor } from '../../components/common/MarkdownEditor';
 import { ApiRequestError } from '../../api/httpClient';
 
@@ -51,6 +52,10 @@ function CreatePositionForm({ onCreated }: { onCreated: (id: string) => void }) 
   );
 }
 
+function toRuleMap(attributes: { attributeId: string; operator: AccessOperator | null; compareValue: string | null }[]) {
+  return new Map(attributes.map((a) => [a.attributeId, { attributeId: a.attributeId, operator: a.operator ?? undefined, compareValue: a.compareValue ?? undefined }]));
+}
+
 function EditPositionPage({ positionId }: { positionId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -73,8 +78,7 @@ function EditPositionPage({ positionId }: { positionId: string }) {
   const effectiveTitle = title ?? position.title;
   const effectiveDescription = description ?? position.description;
   const effectiveMaxProjects = maxProjects ?? position.maxProjects;
-  const effectiveRules =
-    rules ?? new Map(position.attributes.map((a) => [a.attributeId, { attributeId: a.attributeId, operator: a.operator ?? undefined, compareValue: a.compareValue ?? undefined }]));
+  const effectiveRules = rules ?? toRuleMap(position.attributes);
 
   function updateRule(attributeId: string, patch: Partial<PositionAttributeRuleInput>) {
     const next = new Map(effectiveRules);
@@ -135,56 +139,74 @@ function EditPositionPage({ positionId }: { positionId: string }) {
 
       <h5>{t('positions.accessRules')}</h5>
       <p className="text-muted small">{t('positions.accessRulesHint')}</p>
-      {(allAttributes ?? []).map((attribute) => {
-        const rule = effectiveRules.get(attribute.id);
-        const operators = ALLOWED_OPERATORS[attribute.type];
-        return (
-          <Row key={attribute.id} className="align-items-center mb-2">
-            <Col xs="auto">
-              <Form.Check
-                type="checkbox"
-                label={`${attribute.name} (${attribute.category.name})`}
-                checked={!!rule}
-                onChange={() => toggleAttribute(attribute.id)}
-              />
-            </Col>
-            {rule && operators.length > 0 && (
-              <>
-                <Col xs="auto">
-                  <Form.Select
-                    size="sm"
-                    value={rule.operator ?? ''}
-                    onChange={(e) =>
-                      updateRule(attribute.id, { operator: (e.target.value || undefined) as AccessOperator | undefined })
-                    }
-                  >
-                    <option value="">{t('positions.noRule')}</option>
-                    {operators.map((op) => (
-                      <option key={op} value={op}>
-                        {op}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Col>
-                {rule.operator && (
-                  <Col xs="auto">
-                    <Form.Control
-                      size="sm"
-                      placeholder="value"
-                      value={rule.compareValue ?? ''}
-                      onChange={(e) => updateRule(attribute.id, { compareValue: e.target.value })}
-                    />
-                  </Col>
-                )}
-              </>
-            )}
-          </Row>
-        );
-      })}
+      {(allAttributes ?? []).map((attribute) => (
+        <AttributeRuleRow
+          key={attribute.id}
+          attribute={attribute}
+          rule={effectiveRules.get(attribute.id)}
+          onToggle={() => toggleAttribute(attribute.id)}
+          onChange={(patch) => updateRule(attribute.id, patch)}
+        />
+      ))}
 
       <Button className="mt-3" onClick={handleSave}>
         {t('common.save')}
       </Button>
     </div>
+  );
+}
+
+interface AttributeRuleRowProps {
+  attribute: Attribute;
+  rule: PositionAttributeRuleInput | undefined;
+  onToggle: () => void;
+  onChange: (patch: Partial<PositionAttributeRuleInput>) => void;
+}
+
+// One attribute in the rule builder: a checkbox to include it, plus (only for
+// rule-eligible types) an operator + comparison value once it's checked.
+function AttributeRuleRow({ attribute, rule, onToggle, onChange }: AttributeRuleRowProps) {
+  const { t } = useTranslation();
+  const operators = ALLOWED_OPERATORS[attribute.type];
+
+  return (
+    <Row className="align-items-center mb-2">
+      <Col xs="auto">
+        <Form.Check
+          type="checkbox"
+          label={`${attribute.name} (${attribute.category.name})`}
+          checked={!!rule}
+          onChange={onToggle}
+        />
+      </Col>
+      {rule && operators.length > 0 && (
+        <>
+          <Col xs="auto">
+            <Form.Select
+              size="sm"
+              value={rule.operator ?? ''}
+              onChange={(e) => onChange({ operator: (e.target.value || undefined) as AccessOperator | undefined })}
+            >
+              <option value="">{t('positions.noRule')}</option>
+              {operators.map((op) => (
+                <option key={op} value={op}>
+                  {op}
+                </option>
+              ))}
+            </Form.Select>
+          </Col>
+          {rule.operator && (
+            <Col xs="auto">
+              <Form.Control
+                size="sm"
+                placeholder="value"
+                value={rule.compareValue ?? ''}
+                onChange={(e) => onChange({ compareValue: e.target.value })}
+              />
+            </Col>
+          )}
+        </>
+      )}
+    </Row>
   );
 }

@@ -1,7 +1,7 @@
 import { CvStatus, Role } from '@prisma/client';
 import { prisma } from '../../prisma';
 import { ApiError } from '../../shared/ApiError';
-import { computeQualifies } from '../../domain/accessRules/computeQualification';
+import { filterQualifying } from '../../shared/filterQualifying';
 
 // The read-only "personal page" Recruiters reach from a Discussion author's
 // name or from search (req: "the author name links to the user's public
@@ -29,16 +29,7 @@ export async function listPublicCvs(candidateId: string) {
     orderBy: { createdAt: 'desc' },
     take: 100,
   });
-  if (cvs.length === 0) return [];
 
-  const profile = await prisma.profile.findUnique({ where: { userId: candidateId } });
-  const attributeIds = [...new Set(cvs.flatMap((cv) => cv.position.attributes.map((pa) => pa.attributeId)))];
-  const values = await prisma.profileAttributeValue.findMany({
-    where: { candidateId, attributeId: { in: attributeIds } },
-  });
-  const pavByAttributeId = new Map(values.map((value) => [value.attributeId, value]));
-
-  return cvs
-    .filter((cv) => computeQualifies(cv.position.attributes, profile, pavByAttributeId))
-    .map((cv) => ({ id: cv.id, positionId: cv.position.id, positionTitle: cv.position.title, createdAt: cv.createdAt }));
+  const qualifying = await filterQualifying(cvs.map((cv) => ({ candidateId, positionAttributes: cv.position.attributes, cv })));
+  return qualifying.map(({ cv }) => ({ id: cv.id, positionId: cv.position.id, positionTitle: cv.position.title, createdAt: cv.createdAt }));
 }

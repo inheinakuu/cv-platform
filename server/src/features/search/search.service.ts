@@ -1,6 +1,6 @@
 import { CvStatus } from '@prisma/client';
 import { prisma } from '../../prisma';
-import { computeQualifies } from '../../domain/accessRules/computeQualification';
+import { filterQualifying } from '../../shared/filterQualifying';
 
 interface PositionSearchHit {
   id: string;
@@ -38,7 +38,7 @@ export function searchCandidates(query: string, limit = 20) {
 // position title. Only published CVs the candidate still qualifies for are
 // eligible — same visibility rule as the position's applicant list.
 export async function searchCvs(query: string, limit = 20) {
-  const candidates = await prisma.cV.findMany({
+  const cvs = await prisma.cV.findMany({
     where: {
       status: CvStatus.SUBMITTED,
       OR: [
@@ -56,34 +56,14 @@ export async function searchCvs(query: string, limit = 20) {
     },
     take: limit,
   });
-  if (candidates.length === 0) return [];
 
-  // One batched fetch of profiles/values across every (candidate, position)
-  // pair in this result set — never one qualification query per row (req #37).
-  const candidateIds = [...new Set(candidates.map((cv) => cv.candidateId))];
-  const attributeIds = [...new Set(candidates.flatMap((cv) => cv.position.attributes.map((pa) => pa.attributeId)))];
-  const [profiles, values] = await Promise.all([
-    prisma.profile.findMany({ where: { userId: { in: candidateIds } } }),
-    prisma.profileAttributeValue.findMany({ where: { candidateId: { in: candidateIds }, attributeId: { in: attributeIds } } }),
-  ]);
-  const profileByUserId = new Map(profiles.map((profile) => [profile.userId, profile]));
-  const valuesByCandidateId = new Map<string, typeof values>();
-  for (const value of values) {
-    const list = valuesByCandidateId.get(value.candidateId) ?? [];
-    list.push(value);
-    valuesByCandidateId.set(value.candidateId, list);
-  }
+  const qualifying = await filterQualifying(cvs.map((cv) => ({ ...cv, positionAttributes: cv.position.attributes })));
 
-  return candidates
-    .filter((cv) => {
-      const pavByAttributeId = new Map((valuesByCandidateId.get(cv.candidateId) ?? []).map((v) => [v.attributeId, v]));
-      return computeQualifies(cv.position.attributes, profileByUserId.get(cv.candidateId) ?? null, pavByAttributeId);
-    })
-    .map((cv) => ({
-      id: cv.id,
-      positionId: cv.position.id,
-      positionTitle: cv.position.title,
-      candidateName: cv.candidate.profile ? `${cv.candidate.profile.firstName} ${cv.candidate.profile.lastName}` : '',
-      likeCount: cv._count.likes,
-    }));
+  return qualifying.map((cv) => ({
+    id: cv.id,
+    positionId: cv.position.id,
+    positionTitle: cv.position.title,
+    candidateName: cv.candidate.profile ? `${cv.candidate.profile.firstName} ${cv.candidate.profile.lastName}` : '',
+    likeCount: cv._count.likes,
+  }));
 }

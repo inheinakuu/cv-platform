@@ -6,7 +6,9 @@ export async function getMe(req: Request, res: Response) {
   res.json(await profileService.getProfile(req.user!.id));
 }
 
-const updateSchema = z.object({
+// Exported so users.controller.ts (Admin editing another user's profile) can
+// reuse the exact same validation instead of redeclaring it.
+export const updateSchema = z.object({
   version: z.number().int().nonnegative(),
   firstName: z.string().min(1),
   lastName: z.string().min(1),

@@ -6,7 +6,9 @@ export async function list(req: Request, res: Response) {
   res.json(await pavService.listOwnValues(req.user!.id));
 }
 
-const upsertSchema = z.object({
+// Exported so users.controller.ts (Admin editing another user's values) can
+// reuse the exact same validation instead of redeclaring it.
+export const upsertSchema = z.object({
   version: z.number().int().nonnegative(),
   valueString: z.string().optional(),
   valueNumber: z.number().optional(),

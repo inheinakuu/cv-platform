@@ -1,6 +1,7 @@
 import { CvStatus, Role } from '@prisma/client';
 import { prisma } from '../../prisma';
 import { ApiError } from '../../shared/ApiError';
+import { filterQualifying } from '../../shared/filterQualifying';
 import { evaluateRule } from '../../domain/accessRules/evaluateRule';
 import { computeQualifies } from '../../domain/accessRules/computeQualification';
 import { resolveAttributeValue, resolveAttributeVersion } from '../../domain/attributeValues/resolveAttributeValue';
@@ -8,52 +9,42 @@ import { formatAttributeValue } from './formatAttributeValue';
 
 const positionAttributeInclude = { attribute: { include: { dropdownOptions: true } } } as const;
 
-// Shared by createCv (access gate), getCvForViewer (hide from staff), and the
-// list endpoints — one place that knows how to fetch what computeQualifies needs.
-async function fetchQualificationContext(candidateId: string, positionId: string) {
+// Shared by candidateQualifies and generateCvView — both need "this
+// candidate's values for exactly the attributes this position cares about."
+async function fetchAttributeContext(candidateId: string, positionId: string) {
   const [profile, positionAttributes] = await Promise.all([
     prisma.profile.findUnique({ where: { userId: candidateId } }),
     prisma.positionAttribute.findMany({ where: { positionId }, include: positionAttributeInclude }),
   ]);
-  const attributeIds = positionAttributes.map((pa) => pa.attributeId);
   const values = await prisma.profileAttributeValue.findMany({
-    where: { candidateId, attributeId: { in: attributeIds } },
+    where: { candidateId, attributeId: { in: positionAttributes.map((pa) => pa.attributeId) } },
   });
   const pavByAttributeId = new Map(values.map((value) => [value.attributeId, value]));
   return { profile, positionAttributes, pavByAttributeId };
 }
 
 async function candidateQualifies(candidateId: string, positionId: string): Promise<boolean> {
-  const { profile, positionAttributes, pavByAttributeId } = await fetchQualificationContext(candidateId, positionId);
+  const { profile, positionAttributes, pavByAttributeId } = await fetchAttributeContext(candidateId, positionId);
   return computeQualifies(positionAttributes, profile, pavByAttributeId);
 }
 
+// Req: if a Candidate loses access to a position, their CV for it isn't
+// deleted — it's just hidden from lists (both theirs and Recruiters').
 export async function listOwnCvs(candidateId: string) {
   const cvs = await prisma.cV.findMany({
     where: { candidateId },
-    include: {
-      position: { include: { attributes: { include: positionAttributeInclude } } },
-    },
+    include: { position: { include: { attributes: { include: positionAttributeInclude } } } },
     orderBy: { createdAt: 'desc' },
   });
 
-  // One profile + one batched PAV fetch for every position referenced, then
-  // filter in-memory — never one qualification query per CV row (req #37).
-  const profile = await prisma.profile.findUnique({ where: { userId: candidateId } });
-  const allAttributeIds = [...new Set(cvs.flatMap((cv) => cv.position.attributes.map((pa) => pa.attributeId)))];
-  const values = await prisma.profileAttributeValue.findMany({
-    where: { candidateId, attributeId: { in: allAttributeIds } },
+  const qualifying = await filterQualifying(
+    cvs.map((cv) => ({ candidateId, positionAttributes: cv.position.attributes, cv })),
+  );
+
+  return qualifying.map(({ cv }) => {
+    const { attributes: _attributes, ...position } = cv.position;
+    return { ...cv, position };
   });
-  const pavByAttributeId = new Map(values.map((value) => [value.attributeId, value]));
-
-  return cvs
-    .filter((cv) => computeQualifies(cv.position.attributes, profile, pavByAttributeId))
-    .map(({ position, ...cv }) => ({ ...cv, position: stripAttributes(position) }));
-}
-
-function stripAttributes<T extends { attributes: unknown }>(position: T) {
-  const { attributes: _attributes, ...rest } = position;
-  return rest;
 }
 
 export async function createCv(candidateId: string, positionId: string) {
@@ -64,8 +55,7 @@ export async function createCv(candidateId: string, positionId: string) {
 
   // Req: "Candidates may create CVs only for positions they are authorized to
   // access" — a position with no access rules at all is implicitly public.
-  const qualifies = await candidateQualifies(candidateId, positionId);
-  if (!qualifies) {
+  if (!(await candidateQualifies(candidateId, positionId))) {
     throw new ApiError(403, 'You do not meet the access requirements for this position');
   }
 
@@ -92,12 +82,10 @@ export async function deleteCvAsAdmin(id: string) {
 // current Profile/Attribute values, not whatever they were when the CV was created.
 export async function generateCvView(cvId: string) {
   const cv = await prisma.cV.findUniqueOrThrow({ where: { id: cvId } });
-
-  const { profile, positionAttributes, pavByAttributeId } = await fetchQualificationContext(
-    cv.candidateId,
-    cv.positionId,
-  );
-  const position = await prisma.position.findUniqueOrThrow({ where: { id: cv.positionId } });
+  const [position, { profile, positionAttributes, pavByAttributeId }] = await Promise.all([
+    prisma.position.findUniqueOrThrow({ where: { id: cv.positionId } }),
+    fetchAttributeContext(cv.candidateId, cv.positionId),
+  ]);
 
   // Access rules annotate each attribute with pass/fail for a recruiter's badge
   // (req #14 advisory display) — but also gate creation/visibility (see createCv
@@ -122,7 +110,6 @@ export async function generateCvView(cvId: string) {
       ruleResult,
     };
   });
-  const qualifies = computeQualifies(positionAttributes, profile, pavByAttributeId);
 
   const projects = await prisma.project.findMany({
     where: {
@@ -143,7 +130,7 @@ export async function generateCvView(cvId: string) {
     candidateLocation: profile?.location ?? null,
     candidatePhotoUrl: profile?.photoUrl ?? null,
     attributes,
-    qualifies,
+    qualifies: computeQualifies(positionAttributes, profile, pavByAttributeId),
     projects,
   };
 }
@@ -176,12 +163,8 @@ export async function getCvForViewer(cvId: string, viewer: { id: string; role: R
   if (!cv) {
     throw new ApiError(404, 'CV not found');
   }
-
-  if (viewer.role === Role.RECRUITER) {
-    const qualifies = await candidateQualifies(cv.candidateId, cv.positionId);
-    if (!qualifies) {
-      throw new ApiError(404, 'CV not found');
-    }
+  if (viewer.role === Role.RECRUITER && !(await candidateQualifies(cv.candidateId, cv.positionId))) {
+    throw new ApiError(404, 'CV not found');
   }
 
   return cv;
@@ -213,25 +196,7 @@ export async function listCvsForPosition(positionId: string) {
     where: { positionId },
     include: positionAttributeInclude,
   });
-  const attributeIds = positionAttributes.map((pa) => pa.attributeId);
-  const candidateIds = cvs.map((cv) => cv.candidateId);
 
-  // Two batched queries cover every candidate in this list, however many there
-  // are — never one qualification query per row (req #37).
-  const [profiles, values] = await Promise.all([
-    prisma.profile.findMany({ where: { userId: { in: candidateIds } } }),
-    prisma.profileAttributeValue.findMany({ where: { candidateId: { in: candidateIds }, attributeId: { in: attributeIds } } }),
-  ]);
-  const profileByUserId = new Map(profiles.map((profile) => [profile.userId, profile]));
-  const valuesByCandidateId = new Map<string, typeof values>();
-  for (const value of values) {
-    const list = valuesByCandidateId.get(value.candidateId) ?? [];
-    list.push(value);
-    valuesByCandidateId.set(value.candidateId, list);
-  }
-
-  return cvs.filter((cv) => {
-    const pavByAttributeId = new Map((valuesByCandidateId.get(cv.candidateId) ?? []).map((v) => [v.attributeId, v]));
-    return computeQualifies(positionAttributes, profileByUserId.get(cv.candidateId) ?? null, pavByAttributeId);
-  });
+  const qualifying = await filterQualifying(cvs.map((cv) => ({ ...cv, positionAttributes })));
+  return qualifying.map(({ positionAttributes: _positionAttributes, ...cv }) => cv);
 }

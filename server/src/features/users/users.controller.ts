@@ -4,7 +4,9 @@ import { Role } from '@prisma/client';
 import { getPageParams } from '../../shared/pagination';
 import * as usersService from './users.service';
 import * as profileService from '../profile/profile.service';
+import { updateSchema as updateProfileSchema } from '../profile/profile.controller';
 import * as pavService from '../profileAttributeValues/pav.service';
+import { upsertSchema as upsertValueSchema } from '../profileAttributeValues/pav.controller';
 
 export async function list(req: Request, res: Response) {
   res.json(await usersService.listUsers(getPageParams(req)));
@@ -30,19 +32,11 @@ export async function remove(req: Request, res: Response) {
 }
 
 // Admin equivalents of the "own profile" endpoints (req #8: edit others'
-// profiles) — same service functions as /api/profile/me, just parameterized
-// by the target user's id instead of the caller's.
+// profiles) — same service functions and validation as /api/profile/me and
+// /api/profile/attribute-values, just parameterized by the target user's id.
 export async function getProfile(req: Request, res: Response) {
   res.json(await profileService.getProfile(req.params.id));
 }
-
-const updateProfileSchema = z.object({
-  version: z.number().int().nonnegative(),
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  location: z.string().optional(),
-  photoUrl: z.string().url().optional(),
-});
 
 export async function updateProfile(req: Request, res: Response) {
   const input = updateProfileSchema.parse(req.body);
@@ -53,17 +47,6 @@ export async function updateProfile(req: Request, res: Response) {
 export async function listAttributeValues(req: Request, res: Response) {
   res.json(await pavService.listOwnValues(req.params.id));
 }
-
-const upsertValueSchema = z.object({
-  version: z.number().int().nonnegative(),
-  valueString: z.string().optional(),
-  valueNumber: z.number().optional(),
-  valueBoolean: z.boolean().optional(),
-  valueDate: z.coerce.date().optional(),
-  valueDateStart: z.coerce.date().optional(),
-  valueDateEnd: z.coerce.date().optional(),
-  valueDropdownOptionId: z.string().optional(),
-});
 
 export async function upsertAttributeValue(req: Request, res: Response) {
   const { version, ...data } = upsertValueSchema.parse(req.body);
