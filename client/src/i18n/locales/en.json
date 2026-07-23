@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "home": "Home",
+    "positions": "Positions",
+    "profile": "Profile",
+    "attributes": "Attributes",
+    "admin": "Admin",
+    "login": "Log in",
+    "register": "Register",
+    "logout": "Log out",
+    "search": "Search positions..."
+  },
+  "home": {
+    "title": "Welcome to CV Platform",
+    "subtitle": "Find your next position or the right candidate.",
+    "latestPositions": "Latest Positions",
+    "popularPositions": "Most Popular Positions",
+    "tagCloud": "Technology Tags",
+    "statistics": "Statistics"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "loginTitle": "Log in",
+    "registerTitle": "Create an account",
+    "orContinueWith": "Or continue with",
+    "submit": "Submit"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "home": "Главная",
+    "positions": "Позиции",
+    "profile": "Профиль",
+    "attributes": "Атрибуты",
+    "admin": "Админ",
+    "login": "Войти",
+    "register": "Регистрация",
+    "logout": "Выйти",
+    "search": "Поиск позиций..."
+  },
+  "home": {
+    "title": "Добро пожаловать в CV Platform",
+    "subtitle": "Найдите свою следующую позицию или подходящего кандидата.",
+    "latestPositions": "Последние позиции",
+    "popularPositions": "Популярные позиции",
+    "tagCloud": "Технологии",
+    "statistics": "Статистика"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Пароль",
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "loginTitle": "Вход",
+    "registerTitle": "Создать аккаунт",
+    "orContinueWith": "Или продолжить с",
+    "submit": "Отправить"
+  }
+}
