@@ -35,7 +35,10 @@ export function Header() {
             <Nav.Link as={Link} to="/">{t('nav.home')}</Nav.Link>
             <Nav.Link as={Link} to="/positions">{t('nav.positions')}</Nav.Link>
             {user && <Nav.Link as={Link} to="/profile">{t('nav.profile')}</Nav.Link>}
-            {user?.role === 'RECRUITER' && <Nav.Link as={Link} to="/attributes">{t('nav.attributes')}</Nav.Link>}
+            {user?.role === 'CANDIDATE' && <Nav.Link as={Link} to="/cv">My CVs</Nav.Link>}
+            {(user?.role === 'RECRUITER' || user?.role === 'ADMIN') && (
+              <Nav.Link as={Link} to="/attributes">{t('nav.attributes')}</Nav.Link>
+            )}
             {user?.role === 'ADMIN' && <Nav.Link as={Link} to="/admin">{t('nav.admin')}</Nav.Link>}
           </Nav>
 

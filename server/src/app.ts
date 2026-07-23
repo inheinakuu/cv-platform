@@ -5,6 +5,15 @@ import cors from 'cors';
 import { env } from './config/env';
 import { passport } from './config/passport';
 import { authRouter } from './features/auth/auth.routes';
+import { categoriesRouter } from './features/categories/categories.routes';
+import { attributesRouter } from './features/attributes/attributes.routes';
+import { profileRouter } from './features/profile/profile.routes';
+import { pavRouter } from './features/profileAttributeValues/pav.routes';
+import { tagsRouter } from './features/technologyTags/tags.routes';
+import { projectsRouter } from './features/projects/projects.routes';
+import { positionsRouter } from './features/positions/positions.routes';
+import { cvRouter } from './features/cv/cv.routes';
+import { uploadsRouter } from './features/uploads/uploads.routes';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 
@@ -21,6 +30,15 @@ if (env.NODE_ENV !== 'production') {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/attributes', attributesRouter);
+app.use('/api/profile/attribute-values', pavRouter);
+app.use('/api/profile', profileRouter);
+app.use('/api/tags', tagsRouter);
+app.use('/api/projects', projectsRouter);
+app.use('/api/positions', positionsRouter);
+app.use('/api/cv', cvRouter);
+app.use('/api/uploads', uploadsRouter);
 // Any /api/* path not matched by a router above is a genuine 404, not a client route.
 app.use('/api', notFound);
 

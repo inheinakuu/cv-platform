@@ -3,14 +3,17 @@ import { Container } from 'react-bootstrap';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
 import { HomePage } from './features/home/HomePage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { ProfilePage } from './features/profile/ProfilePage';
+import { AttributeLibraryPage } from './features/attributes/AttributeLibraryPage';
+import { PositionListPage } from './features/positions/PositionListPage';
+import { PositionFormPage } from './features/positions/PositionFormPage';
+import { CvListPage } from './features/cvList/CvListPage';
+import { CvViewPage } from './features/cvView/CvViewPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-
-function ProfilePlaceholder() {
-  return <p>Profile page — coming in the next phase.</p>;
-}
 
 function App() {
   return (
@@ -21,9 +24,18 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/positions" element={<PositionListPage />} />
 
           <Route element={<RequireAuth />}>
-            <Route path="/profile" element={<ProfilePlaceholder />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/cv" element={<CvListPage />} />
+            <Route path="/cv/:id" element={<CvViewPage />} />
+          </Route>
+
+          <Route element={<RequireRole roles={['RECRUITER', 'ADMIN']} />}>
+            <Route path="/attributes" element={<AttributeLibraryPage />} />
+            <Route path="/positions/new" element={<PositionFormPage />} />
+            <Route path="/positions/:id/edit" element={<PositionFormPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

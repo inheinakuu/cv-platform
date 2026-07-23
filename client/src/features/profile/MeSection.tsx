@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { Form } from 'react-bootstrap';
+import { useQuery } from '@tanstack/react-query';
+import { fetchMyProfile, updateMyProfile } from '../../api/profile.api';
+import { ImageUploader } from '../../components/common/ImageUploader';
+import { AutosaveStatusBadge } from '../../components/common/AutosaveStatusBadge';
+import { useAutosave } from '../../hooks/useAutosave';
+
+interface MeDraft {
+  version: number;
+  firstName: string;
+  lastName: string;
+  location: string;
+  photoUrl: string;
+}
+
+export function MeSection() {
+  const { data, refetch } = useQuery({ queryKey: ['profile', 'me'], queryFn: fetchMyProfile });
+  const [draft, setDraft] = useState<MeDraft | null>(null);
+
+  // Loads the server's Profile into local editable state once, and again after a
+  // 409 conflict forces a refetch — never overwrites in-progress local edits otherwise.
+  useEffect(() => {
+    if (data && (!draft || draft.version < data.version)) {
+      setDraft({
+        version: data.version,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        location: data.location ?? '',
+        photoUrl: data.photoUrl ?? '',
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const status = useAutosave(
+    draft,
+    async (value) => {
+      if (!value) return;
+      await updateMyProfile({
+        version: value.version,
+        firstName: value.firstName,
+        lastName: value.lastName,
+        location: value.location || undefined,
+        photoUrl: value.photoUrl || undefined,
+      });
+      setDraft((prev) => (prev && prev.version === value.version ? { ...prev, version: prev.version + 1 } : prev));
+    },
+    { onConflict: () => refetch() },
+  );
+
+  if (!draft) return null;
+
+  function updateField<K extends keyof MeDraft>(field: K, value: MeDraft[K]) {
+    setDraft((prev) => (prev ? { ...prev, [field]: value } : prev));
+  }
+
+  return (
+    <div>
+      <h5 className="d-flex align-items-center">
+        Me <AutosaveStatusBadge status={status} />
+      </h5>
+      <Form.Group className="mb-3">
+        <Form.Label>First name</Form.Label>
+        <Form.Control value={draft.firstName} onChange={(e) => updateField('firstName', e.target.value)} />
+      </Form.Group>
+      <Form.Group className="mb-3">
+        <Form.Label>Last name</Form.Label>
+        <Form.Control value={draft.lastName} onChange={(e) => updateField('lastName', e.target.value)} />
+      </Form.Group>
+      <Form.Group className="mb-3">
+        <Form.Label>Location</Form.Label>
+        <Form.Control value={draft.location} onChange={(e) => updateField('location', e.target.value)} />
+      </Form.Group>
+      <Form.Group className="mb-3">
+        <Form.Label>Photo</Form.Label>
+        <ImageUploader value={draft.photoUrl || null} onChange={(url) => updateField('photoUrl', url)} />
+      </Form.Group>
+    </div>
+  );
+}
