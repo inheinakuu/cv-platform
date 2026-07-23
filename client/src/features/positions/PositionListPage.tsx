@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { fetchPositions } from '../../api/positions.api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { copyPosition, deletePosition, fetchPositions } from '../../api/positions.api';
 import { createCv } from '../../api/cv.api';
 import { ApiRequestError } from '../../api/httpClient';
 import { DataTable } from '../../components/common/DataTable';
@@ -11,6 +11,7 @@ import { useAuth } from '../../auth/AuthContext';
 export function PositionListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: positions } = useQuery({ queryKey: ['positions'], queryFn: fetchPositions });
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -27,6 +28,21 @@ export function PositionListPage() {
     }
   }
 
+  async function handleCopy() {
+    if (!selectedId) return;
+    const copy = await copyPosition(selectedId);
+    await queryClient.invalidateQueries({ queryKey: ['positions'] });
+    navigate(`/positions/${copy.id}/edit`);
+  }
+
+  async function handleDelete() {
+    if (!selectedId) return;
+    if (!window.confirm('Delete this position? This also deletes its CVs and discussion.')) return;
+    await deletePosition(selectedId);
+    setSelectedId(null);
+    await queryClient.invalidateQueries({ queryKey: ['positions'] });
+  }
+
   return (
     <div>
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -36,13 +52,22 @@ export function PositionListPage() {
 
       <Toolbar
         hasSelection={!!selectedId}
+        onView={() => navigate(`/positions/${selectedId}`)}
         onEdit={isRecruiter ? () => navigate(`/positions/${selectedId}/edit`) : undefined}
+        onDelete={isRecruiter ? handleDelete : undefined}
         extra={
-          isCandidate ? (
-            <button className="btn btn-sm btn-outline-primary" disabled={!selectedId} onClick={handleCreateCv}>
-              Create CV
-            </button>
-          ) : undefined
+          <>
+            {isRecruiter && (
+              <button className="btn btn-sm btn-outline-secondary" disabled={!selectedId} onClick={handleCopy}>
+                Copy
+              </button>
+            )}
+            {isCandidate && (
+              <button className="btn btn-sm btn-outline-primary" disabled={!selectedId} onClick={handleCreateCv}>
+                Create CV
+              </button>
+            )}
+          </>
         }
       />
 

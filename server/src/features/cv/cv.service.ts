@@ -1,5 +1,7 @@
+import { Role } from '@prisma/client';
 import { prisma } from '../../prisma';
 import { ApiError } from '../../shared/ApiError';
+import { evaluateRule } from '../../domain/accessRules/evaluateRule';
 import { formatAttributeValue } from './formatAttributeValue';
 
 export function listOwnCvs(candidateId: string) {
@@ -48,16 +50,25 @@ export async function generateCvView(cvId: string) {
   });
   const valueByAttributeId = new Map(values.map((value) => [value.attributeId, value]));
 
+  // Access rules are advisory (req #14): they never block CV creation, they just
+  // annotate each attribute with pass/fail so a recruiter can see fit at a glance.
   const attributes = positionAttributes.map((pa) => {
     const value = valueByAttributeId.get(pa.attributeId) ?? null;
+    const ruleResult = pa.operator
+      ? evaluateRule(pa.attribute.type, pa.operator, pa.compareValue ?? '', value)
+        ? ('PASS' as const)
+        : ('FAIL' as const)
+      : null;
     return {
       attributeId: pa.attributeId,
       name: pa.attribute.name,
       type: pa.attribute.type,
       value: formatAttributeValue(pa.attribute.type, value),
       missing: value === null,
+      ruleResult,
     };
   });
+  const qualifies = attributes.every((attribute) => attribute.ruleResult !== 'FAIL');
 
   const projects = await prisma.project.findMany({
     where: {
@@ -78,6 +89,7 @@ export async function generateCvView(cvId: string) {
     candidateLocation: profile.location,
     candidatePhotoUrl: profile.photoUrl,
     attributes,
+    qualifies,
     projects,
   };
 }
@@ -88,4 +100,37 @@ export async function getOwnCvOrThrow(cvId: string, candidateId: string) {
     throw new ApiError(404, 'CV not found');
   }
   return cv;
+}
+
+// Candidates may only open their own CV; Recruiters/Admins may open any CV but
+// strictly read-only (req #19) — there is no update path for either role here.
+export async function getCvForViewer(cvId: string, viewer: { id: string; role: Role }) {
+  const cv =
+    viewer.role === Role.CANDIDATE
+      ? await prisma.cV.findFirst({ where: { id: cvId, candidateId: viewer.id } })
+      : await prisma.cV.findUnique({ where: { id: cvId } });
+
+  if (!cv) {
+    throw new ApiError(404, 'CV not found');
+  }
+  return cv;
+}
+
+export function listCvsForPosition(positionId: string) {
+  return prisma.cV.findMany({
+    where: { positionId },
+    select: {
+      id: true,
+      candidateId: true,
+      positionId: true,
+      status: true,
+      createdAt: true,
+      version: true,
+      // Never select passwordHash/providerId etc. here — this DTO goes straight
+      // to a Recruiter's browser, so only the display fields are selected at all.
+      candidate: { select: { id: true, profile: { select: { firstName: true, lastName: true } } } },
+      likes: { select: { recruiterId: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
 }

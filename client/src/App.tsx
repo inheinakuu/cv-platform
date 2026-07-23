@@ -11,8 +11,10 @@ import { ProfilePage } from './features/profile/ProfilePage';
 import { AttributeLibraryPage } from './features/attributes/AttributeLibraryPage';
 import { PositionListPage } from './features/positions/PositionListPage';
 import { PositionFormPage } from './features/positions/PositionFormPage';
+import { PositionDetailPage } from './features/positions/PositionDetailPage';
 import { CvListPage } from './features/cvList/CvListPage';
 import { CvViewPage } from './features/cvView/CvViewPage';
+import { SearchResultsPage } from './features/search/SearchResultsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function App() {
@@ -25,6 +27,8 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/positions" element={<PositionListPage />} />
+          <Route path="/positions/:id" element={<PositionDetailPage />} />
+          <Route path="/search" element={<SearchResultsPage />} />
 
           <Route element={<RequireAuth />}>
             <Route path="/profile" element={<ProfilePage />} />

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
+import { AccessOperator } from '@prisma/client';
 import { getPageParams } from '../../shared/pagination';
 import * as positionsService from './positions.service';
 
@@ -22,10 +23,39 @@ export async function create(req: Request, res: Response) {
   res.status(201).json(position);
 }
 
-const attributesSchema = z.object({ attributeIds: z.array(z.string().uuid()) });
+const ruleSchema = z.object({
+  attributeId: z.string().uuid(),
+  operator: z.nativeEnum(AccessOperator).optional(),
+  compareValue: z.string().optional(),
+});
+const attributesSchema = z.object({ attributes: z.array(ruleSchema) });
 
 export async function setAttributes(req: Request, res: Response) {
-  const { attributeIds } = attributesSchema.parse(req.body);
-  await positionsService.setPositionAttributes(req.params.id, attributeIds);
+  const { attributes } = attributesSchema.parse(req.body);
+  await positionsService.setPositionAttributes(req.params.id, attributes);
   res.status(204).end();
+}
+
+const updateSchema = z.object({
+  version: z.number().int().nonnegative(),
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  maxProjects: z.number().int().positive().optional(),
+  requiredTagIds: z.array(z.string().uuid()).optional(),
+});
+
+export async function update(req: Request, res: Response) {
+  const input = updateSchema.parse(req.body);
+  await positionsService.updatePosition({ id: req.params.id, expectedVersion: input.version, ...input });
+  res.status(204).end();
+}
+
+export async function remove(req: Request, res: Response) {
+  await positionsService.deletePosition(req.params.id);
+  res.status(204).end();
+}
+
+export async function copy(req: Request, res: Response) {
+  const position = await positionsService.copyPosition(req.params.id, req.user!.id);
+  res.status(201).json(position);
 }

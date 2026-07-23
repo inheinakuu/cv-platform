@@ -13,4 +13,7 @@ positionsRouter.get('/:id', asyncHandler(positionsController.get));
 
 const manage = [requireAuth, requireRole(Role.RECRUITER, Role.ADMIN)];
 positionsRouter.post('/', ...manage, asyncHandler(positionsController.create));
+positionsRouter.post('/:id/copy', ...manage, asyncHandler(positionsController.copy));
+positionsRouter.put('/:id', ...manage, asyncHandler(positionsController.update));
 positionsRouter.put('/:id/attributes', ...manage, asyncHandler(positionsController.setAttributes));
+positionsRouter.delete('/:id', ...manage, asyncHandler(positionsController.remove));

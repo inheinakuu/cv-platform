@@ -18,6 +18,7 @@ export interface CvAttributeRow {
   type: AttributeType;
   value: unknown;
   missing: boolean;
+  ruleResult: 'PASS' | 'FAIL' | null;
 }
 
 export interface CvView {
@@ -29,7 +30,21 @@ export interface CvView {
   candidateLocation: string | null;
   candidatePhotoUrl: string | null;
   attributes: CvAttributeRow[];
+  qualifies: boolean;
   projects: Project[];
+  // Only present when the viewer is a Recruiter/Admin (req #21).
+  likeCount?: number;
+  likedByMe?: boolean;
+}
+
+export interface CandidateCv {
+  id: string;
+  candidateId: string;
+  positionId: string;
+  status: 'DRAFT' | 'SUBMITTED';
+  createdAt: string;
+  candidate: { profile: { firstName: string; lastName: string } | null };
+  likes: { recruiterId: string }[];
 }
 
 export function fetchMyCvs() {
@@ -46,4 +61,8 @@ export function fetchCvView(id: string) {
 
 export function deleteCv(id: string) {
   return httpClient.delete<void>(`/cv/${id}`);
+}
+
+export function fetchCvsForPosition(positionId: string) {
+  return httpClient.get<CandidateCv[]>(`/cv/by-position/${positionId}`);
 }

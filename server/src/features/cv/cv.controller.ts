@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import * as cvService from './cv.service';
+import * as likesService from '../likes/likes.service';
+import { Role } from '@prisma/client';
 
 export async function list(req: Request, res: Response) {
   res.json(await cvService.listOwnCvs(req.user!.id));
@@ -15,11 +17,25 @@ export async function create(req: Request, res: Response) {
 }
 
 export async function view(req: Request, res: Response) {
-  await cvService.getOwnCvOrThrow(req.params.id, req.user!.id);
-  res.json(await cvService.generateCvView(req.params.id));
+  const cv = await cvService.getCvForViewer(req.params.id, req.user!);
+  const dto = await cvService.generateCvView(cv.id);
+
+  // Like info is only meaningful to a Recruiter/Admin viewer — candidates never
+  // see who liked their own CV, so we skip the extra query for them entirely.
+  if (req.user!.role !== Role.CANDIDATE) {
+    const likeStatus = await likesService.getLikeStatus(cv.id, req.user!.id);
+    res.json({ ...dto, ...likeStatus });
+    return;
+  }
+
+  res.json(dto);
 }
 
 export async function remove(req: Request, res: Response) {
   await cvService.deleteOwnCv(req.params.id, req.user!.id);
   res.status(204).end();
+}
+
+export async function listForPosition(req: Request, res: Response) {
+  res.json(await cvService.listCvsForPosition(req.params.positionId));
 }

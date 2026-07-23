@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Image, Table } from 'react-bootstrap';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Badge, Button, Image, Table } from 'react-bootstrap';
 import { fetchCvView } from '../../api/cv.api';
+import { likeCv, unlikeCv } from '../../api/likes.api';
 import { MarkdownViewer } from '../../components/common/MarkdownViewer';
 
 function formatAttributeValue(value: unknown): string {
@@ -18,18 +19,43 @@ function formatAttributeValue(value: unknown): string {
 // re-opening this page always shows the candidate's current data (req #17).
 export function CvViewPage() {
   const { id } = useParams();
+  const queryClient = useQueryClient();
   const { data: cv } = useQuery({ queryKey: ['cv-view', id], queryFn: () => fetchCvView(id!), enabled: !!id });
 
+  const likeMutation = useMutation({
+    mutationFn: () => (cv?.likedByMe ? unlikeCv(id!) : likeCv(id!)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cv-view', id] }),
+  });
+
   if (!cv) return null;
+
+  // likeCount/likedByMe are only present for a Recruiter/Admin viewer — the
+  // server omits them entirely for a candidate viewing their own CV (req #19/#21).
+  const canLike = cv.likeCount !== undefined;
 
   return (
     <div>
       <div className="d-flex align-items-center gap-3 mb-4">
         {cv.candidatePhotoUrl && <Image src={cv.candidatePhotoUrl} roundedCircle width={80} height={80} style={{ objectFit: 'cover' }} />}
-        <div>
+        <div className="flex-grow-1">
           <h1 className="mb-0">{cv.candidateName}</h1>
           <p className="text-muted mb-0">{cv.candidateLocation}</p>
           <p className="text-muted">Applying for: {cv.positionTitle}</p>
+        </div>
+        <div className="text-end">
+          <Badge bg={cv.qualifies ? 'success' : 'danger'} className="mb-2 d-block">
+            {cv.qualifies ? 'Meets requirements' : 'Does not meet requirements'}
+          </Badge>
+          {canLike && (
+            <Button
+              size="sm"
+              variant={cv.likedByMe ? 'primary' : 'outline-primary'}
+              onClick={() => likeMutation.mutate()}
+              disabled={likeMutation.isPending}
+            >
+              {cv.likedByMe ? '★ Liked' : '☆ Like'} ({cv.likeCount})
+            </Button>
+          )}
         </div>
       </div>
 
@@ -40,6 +66,10 @@ export function CvViewPage() {
             <tr key={row.attributeId} className={row.missing ? 'table-danger' : undefined}>
               <th style={{ width: '30%' }}>{row.name}</th>
               <td>{formatAttributeValue(row.value)}</td>
+              <td className="text-muted small">
+                {row.ruleResult === 'PASS' && <span className="text-success">rule met</span>}
+                {row.ruleResult === 'FAIL' && <span className="text-danger">rule not met</span>}
+              </td>
             </tr>
           ))}
         </tbody>

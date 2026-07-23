@@ -7,8 +7,19 @@ import * as cvController from './cv.controller';
 
 export const cvRouter = Router();
 
-cvRouter.use(requireAuth, requireRole(Role.CANDIDATE));
-cvRouter.get('/', asyncHandler(cvController.list));
-cvRouter.post('/', asyncHandler(cvController.create));
+cvRouter.use(requireAuth);
+
+const candidateOnly = requireRole(Role.CANDIDATE);
+cvRouter.get('/', candidateOnly, asyncHandler(cvController.list));
+cvRouter.post('/', candidateOnly, asyncHandler(cvController.create));
+cvRouter.delete('/:id', candidateOnly, asyncHandler(cvController.remove));
+
+// Candidates see only their own CV; Recruiters/Admins may open any CV, strictly
+// read-only (req #19) — getCvForViewer enforces the split, not route middleware.
 cvRouter.get('/:id/view', asyncHandler(cvController.view));
-cvRouter.delete('/:id', asyncHandler(cvController.remove));
+
+cvRouter.get(
+  '/by-position/:positionId',
+  requireRole(Role.RECRUITER, Role.ADMIN),
+  asyncHandler(cvController.listForPosition),
+);
